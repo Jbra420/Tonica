@@ -1,6 +1,6 @@
 # ADR 0001 — Flutter para la app
 
-Fecha: 2026-12-07 · Estado: aceptada · Reemplaza a la versión React Native + Expo (archivada en `legacy/react-native/docs/adr/`).
+Fecha: 2026-12-07 · Estado: aceptada · Reemplaza a la versión React Native + Expo (sus ADR siguen en el historial de git).
 
 ## Contexto
 
@@ -20,4 +20,4 @@ Flutter estable (3.50) con Dart 3.14. Todo se dibuja con el motor propio de Flut
 
 - Una sola base de código dibuja igual en las tres plataformas; las animaciones corren a 60–120 fps sin puente.
 - Juan aprende Dart: los PR explican en una línea lo que no sea obvio.
-- El código React Native se queda en `legacy/react-native/` hasta cerrar la Fase 0 en Flutter; después se borra.
+- El código React Native quedó en `legacy/react-native/` hasta cerrar la Fase 0 en Flutter y luego se borró (2026-12-07); el historial de git lo conserva.

@@ -1,6 +1,0 @@
-{
-  "description": "Guitar-like low E (string 6) tuned 20 cents flat.",
-  "expectedMidi": 40,
-  "expectedOffsetCents": -20,
-  "isSynthetic": true
-}

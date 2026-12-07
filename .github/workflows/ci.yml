@@ -62,21 +62,3 @@ jobs:
       - if: steps.check.outputs.has_tools == 'true'
         run: python tools/evaluate_detection.py
 
-  legacy-react-native:
-    # Temporary: the React Native app stays until the Flutter Phase 0 is done.
-    name: Legacy React Native
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: legacy/react-native
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: legacy/react-native/package-lock.json
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test -- --ci
