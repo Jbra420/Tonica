@@ -1,18 +1,23 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { StyleSheet, Text } from 'react-native';
 
 import { t } from '@/i18n';
+import { Button } from '@/ui/button';
+import { Screen } from '@/ui/screen';
+import { COLORS, FONT_SIZES } from '@/ui/theme';
 
 export default function HomeScreen() {
+  const router = useRouter();
   return (
-    <View style={styles.container}>
+    <Screen>
       <Text style={styles.title}>{t('home.title')}</Text>
       <Text style={styles.subtitle}>{t('home.subtitle')}</Text>
-    </View>
+      <Button label={t('home.tuner')} onPress={() => router.push('/tuner')} />
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 8 },
-  title: { fontSize: 32, fontWeight: '700' },
-  subtitle: { fontSize: 16, textAlign: 'center' },
+  title: { fontSize: 32, fontWeight: '700', color: COLORS.text },
+  subtitle: { fontSize: FONT_SIZES.body, color: COLORS.textMuted },
 });

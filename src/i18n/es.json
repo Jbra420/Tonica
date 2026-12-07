@@ -1,4 +1,21 @@
 {
   "home.title": "Tónica",
-  "home.subtitle": "Aprende música con tu instrumento, 5 minutos al día."
+  "home.subtitle": "Aprende música con tu instrumento, 5 minutos al día.",
+  "home.tuner": "Afinador",
+  "tuner.title": "Afinador",
+  "tuner.intro": "Toca una cuerda al aire. Te diremos qué nota suena y si debes subirla o bajarla.",
+  "tuner.enable-mic": "Activar micrófono",
+  "tuner.requesting": "Pidiendo permiso…",
+  "tuner.calibrating": "Midiendo el ruido de fondo. Haz silencio un momento…",
+  "tuner.denied": "Sin permiso de micrófono no podemos escucharte. Actívalo en los ajustes del teléfono.",
+  "tuner.error": "No pudimos usar el micrófono. Intenta de nuevo.",
+  "tuner.retry": "Reintentar",
+  "tuner.waiting": "Toca una cuerda…",
+  "tuner.string-label": "Cuerda {number}",
+  "tuner.status-in-tune": "¡Afinada!",
+  "tuner.status-flat": "Muy baja: aprieta la clavija",
+  "tuner.status-sharp": "Muy alta: afloja la clavija",
+  "tuner.cents": "{cents} cents",
+  "dev.latency": "Latencia: prom {average} ms · p95 {p95} ms · última {last} ms · n={count}",
+  "dev.latency-empty": "Latencia: sin datos todavía"
 }
