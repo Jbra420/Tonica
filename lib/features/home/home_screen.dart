@@ -1,103 +1,371 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:tonica/core/models/attempt.dart';
+import 'package:tonica/core/models/exercise_definition.dart';
 import 'package:tonica/core/models/instrument.dart';
+import 'package:tonica/core/models/profile.dart';
+import 'package:tonica/core/progress/progress_summary.dart';
+import 'package:tonica/data/attempt_repository.dart';
+import 'package:tonica/data/exercise_catalog.dart';
+import 'package:tonica/data/profile_repository.dart';
 import 'package:tonica/l10n/app_localizations.dart';
+import 'package:tonica/ui/inject.dart';
+import 'package:tonica/ui/l10n_lookup.dart';
 import 'package:tonica/ui/mascot/mascot.dart';
 import 'package:tonica/ui/theme/tonica_colors.dart';
 import 'package:tonica/ui/widgets/bouncy_button.dart';
 import 'package:tonica/ui/widgets/tonica_scaffold.dart';
 
+/// Home: level, XP, daily goal and streak (all computed from the saved
+/// attempts), Tono's mood for the day, the games for the player's
+/// instrument and the tools.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     required this.onOpenTuner,
     required this.onOpenPiano,
     required this.onOpenExercise,
+    required this.onEditProfile,
     super.key,
   });
 
   final VoidCallback onOpenTuner;
   final VoidCallback onOpenPiano;
-  final void Function(String exerciseId, Instrument instrument) onOpenExercise;
+  final void Function(String exerciseId, Profile profile) onOpenExercise;
+  final VoidCallback onEditProfile;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  MascotMood _mood = MascotMood.idle;
+  late final ProfileRepository _profiles = Inject.of<ProfileRepository>(
+    context,
+  );
+  late final Stream<List<Attempt>> _attempts = Inject.of<AttemptRepository>(
+    context,
+  ).watchAll();
+  late final Future<List<ExerciseDefinition>> _exercises =
+      Inject.of<ExerciseCatalog>(context).all();
 
-  void _nextMood() {
-    const moods = MascotMood.values;
-    setState(() => _mood = moods[(_mood.index + 1) % moods.length]);
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ValueListenableBuilder(
+      valueListenable: _profiles.current,
+      builder: (context, profile, _) {
+        if (profile == null) return const TonicaScaffold(body: SizedBox());
+        return TonicaScaffold(
+          body: StreamBuilder(
+            stream: _attempts,
+            builder: (context, snapshot) {
+              final summary = summarizeProgress(
+                snapshot.data ?? const [],
+                DateTime.now(),
+              );
+              return ListView(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+                children: [
+                  _ProgressHeader(
+                    summary: summary,
+                    onEditProfile: widget.onEditProfile,
+                  ),
+                  const SizedBox(height: 8),
+                  _TodayCard(summary: summary),
+                  const SizedBox(height: 24),
+                  Text(l10n.homeGamesTitle, style: _titleStyle(context)),
+                  const SizedBox(height: 12),
+                  FutureBuilder(
+                    future: _exercises,
+                    builder: (context, snapshot) => Column(
+                      children: [
+                        // Data-driven: a new JSON in content/exercises/
+                        // shows up here without touching this screen.
+                        for (final exercise
+                            in snapshot.data ?? const <ExerciseDefinition>[])
+                          if (exercise.instruments.contains(profile.instrument))
+                            _GameCard(
+                              title: textForKey(
+                                l10n,
+                                exercise.titleKeyFor(profile.instrument),
+                              ),
+                              subtitle: textForKey(
+                                l10n,
+                                exercise.instructionsKey,
+                              ),
+                              icon: switch (exercise.kind) {
+                                ExerciseKind.chooseAnswer =>
+                                  Icons.swap_vert_rounded,
+                                _ => Icons.music_note_rounded,
+                              },
+                              color: switch (exercise.kind) {
+                                ExerciseKind.chooseAnswer =>
+                                  TonicaColors.listening,
+                                _ => TonicaColors.blush,
+                              },
+                              onTap: () =>
+                                  widget.onOpenExercise(exercise.id, profile),
+                            ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Text(l10n.homeToolsTitle, style: _titleStyle(context)),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      if (profile.instrument == Instrument.guitar)
+                        BouncyButton(
+                          label: l10n.homeTunerButton,
+                          icon: Icons.graphic_eq,
+                          color: TonicaColors.surfaceHigh,
+                          foregroundColor: TonicaColors.text,
+                          onPressed: widget.onOpenTuner,
+                        ),
+                      BouncyButton(
+                        label: l10n.homePianoButton,
+                        icon: Icons.piano,
+                        color: TonicaColors.surfaceHigh,
+                        foregroundColor: TonicaColors.text,
+                        onPressed: widget.onOpenPiano,
+                      ),
+                    ],
+                  ),
+                ],
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+
+  TextStyle? _titleStyle(BuildContext context) =>
+      Theme.of(context).textTheme.titleLarge;
+}
+
+class _ProgressHeader extends StatelessWidget {
+  const _ProgressHeader({required this.summary, required this.onEditProfile});
+
+  final ProgressSummary summary;
+  final VoidCallback onEditProfile;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: TonicaColors.amber,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Text(
+            l10n.homeLevel(summary.level),
+            style: text.titleSmall?.copyWith(color: TonicaColors.night),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(end: summary.levelProgress),
+                  duration: const Duration(milliseconds: 800),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, value, _) => LinearProgressIndicator(
+                    value: value,
+                    minHeight: 10,
+                    color: TonicaColors.amber,
+                    backgroundColor: TonicaColors.surfaceHigh,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                l10n.homeXpProgress(summary.totalXp, summary.nextLevelXp),
+                style: text.bodySmall?.copyWith(color: TonicaColors.textMuted),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 10),
+        Icon(
+          Icons.local_fire_department,
+          color: summary.dayStreak > 0
+              ? TonicaColors.amberDeep
+              : TonicaColors.textMuted,
+        ),
+        Text(l10n.homeDayStreak(summary.dayStreak), style: text.titleSmall),
+        IconButton(
+          tooltip: l10n.homeEditProfile,
+          icon: const Icon(Icons.tune_rounded),
+          onPressed: onEditProfile,
+        ),
+      ],
+    );
+  }
+}
+
+/// Tono and the ring of today's goal.
+class _TodayCard extends StatefulWidget {
+  const _TodayCard({required this.summary});
+
+  final ProgressSummary summary;
+
+  @override
+  State<_TodayCard> createState() => _TodayCardState();
+}
+
+class _TodayCardState extends State<_TodayCard> {
+  /// Tapping Tono makes it jump for a moment.
+  bool _isPoked = false;
+  Timer? _pokeTimer;
+
+  void _poke() {
+    _pokeTimer?.cancel();
+    setState(() => _isPoked = true);
+    _pokeTimer = Timer(
+      const Duration(milliseconds: 900),
+      () => setState(() => _isPoked = false),
+    );
+  }
+
+  @override
+  void dispose() {
+    _pokeTimer?.cancel();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    return TonicaScaffold(
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              GestureDetector(
-                onTap: _nextMood,
-                child: Mascot(mood: _mood, size: 220),
-              ),
-              const SizedBox(height: 16),
-              Text(l10n.homeGreeting, style: text.headlineMedium),
-              const SizedBox(height: 8),
-              Text(l10n.homeSubtitle, style: text.bodyMedium),
-              const SizedBox(height: 32),
-              BouncyButton(
-                label: l10n.homeTunerButton,
-                icon: Icons.graphic_eq,
-                onPressed: widget.onOpenTuner,
-              ),
-              const SizedBox(height: 16),
-              BouncyButton(
-                label: l10n.homePianoButton,
-                icon: Icons.piano,
-                color: TonicaColors.surfaceHigh,
-                foregroundColor: TonicaColors.text,
-                onPressed: widget.onOpenPiano,
-              ),
-              const SizedBox(height: 28),
-              // Temporary game list; the profile picks the instrument in
-              // Hito 6.
-              Text(l10n.homeGamesTitle, style: text.titleLarge),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                alignment: WrapAlignment.center,
-                children: [
-                  for (final (id, instrument, title) in [
-                    (
-                      'ear.note-catch',
-                      Instrument.guitar,
-                      l10n.exerciseNoteCatchTitle,
+    final summary = widget.summary;
+    final isGoalDone = summary.dailyGoalProgress >= 1;
+    final (mood, greeting) = switch (summary.todayXp) {
+      0 => (MascotMood.idle, l10n.homeGreetingFresh),
+      _ when isGoalDone => (MascotMood.celebrate, l10n.homeGreetingGoalDone),
+      _ => (MascotMood.happy, l10n.homeGreetingKeepGoing),
+    };
+    return Column(
+      children: [
+        GestureDetector(
+          onTap: _poke,
+          child: SizedBox(
+            width: 220,
+            height: 220,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                SizedBox.expand(
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(end: summary.dailyGoalProgress),
+                    duration: const Duration(milliseconds: 1000),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, value, _) => CircularProgressIndicator(
+                      value: value,
+                      strokeWidth: 10,
+                      strokeCap: StrokeCap.round,
+                      color: isGoalDone
+                          ? TonicaColors.correct
+                          : TonicaColors.amber,
+                      backgroundColor: TonicaColors.surfaceHigh,
                     ),
-                    (
-                      'ear.note-catch',
-                      Instrument.piano,
-                      l10n.exerciseFindKeyTitle,
-                    ),
-                    (
-                      'ear.pitch-direction',
-                      Instrument.piano,
-                      l10n.exercisePitchDirectionTitle,
-                    ),
-                  ])
-                    BouncyButton(
-                      label: title,
-                      color: TonicaColors.blush,
-                      onPressed: () => widget.onOpenExercise(id, instrument),
-                    ),
-                ],
-              ),
-            ],
+                  ),
+                ),
+                Mascot(mood: _isPoked ? MascotMood.celebrate : mood, size: 170),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 250),
+          child: Text(
+            greeting,
+            key: ValueKey(greeting),
+            style: text.titleLarge,
+          ),
+        ),
+        Text(
+          l10n.homeDailyGoal(summary.todayXp, dailyGoalXp),
+          style: text.bodyMedium?.copyWith(color: TonicaColors.textMuted),
+        ),
+      ],
+    );
+  }
+}
+
+class _GameCard extends StatelessWidget {
+  const _GameCard({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: TonicaColors.surface,
+        borderRadius: BorderRadius.circular(22),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(22),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: color,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Icon(icon, color: TonicaColors.night, size: 32),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: text.titleMedium),
+                      Text(
+                        subtitle,
+                        style: text.bodyMedium?.copyWith(
+                          color: TonicaColors.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(
+                  Icons.play_circle_fill_rounded,
+                  color: TonicaColors.amber,
+                  size: 36,
+                ),
+              ],
+            ),
           ),
         ),
       ),

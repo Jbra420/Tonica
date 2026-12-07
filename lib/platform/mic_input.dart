@@ -19,9 +19,19 @@ enum MicStatus { off, denied, listening, failed }
 /// Screens call [start] when they appear and [stop] when they go away;
 /// the mic only turns off when every screen that started it has stopped.
 class MicInput {
-  MicInput(this._bus);
+  MicInput(this._bus, {this.onCalibrated});
 
   final NoteBus _bus;
+
+  /// Called with each new noise floor, so it can be saved in the profile.
+  final void Function(double noiseFloorDb)? onCalibrated;
+
+  /// Uses a noise floor measured before (e.g. in onboarding).
+  void restoreNoiseFloor(double noiseFloorDb) {
+    this.noiseFloorDb = noiseFloorDb;
+    isCalibrated = true;
+  }
+
   AudioRecorder? _recorder;
   StreamSubscription<Uint8List>? _subscription;
   PitchTracker? _tracker;
@@ -112,6 +122,7 @@ class MicInput {
     noiseFloorDb = noiseFloorDbFrom(levels);
     isCalibrated = true;
     _tracker?.noiseFloorDb = noiseFloorDb;
+    onCalibrated?.call(noiseFloorDb);
     return noiseFloorDb;
   }
 

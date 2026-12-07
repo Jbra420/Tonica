@@ -1,11 +1,16 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tonica/app/router.dart';
+import 'package:tonica/core/models/profile.dart';
 import 'package:tonica/l10n/app_localizations.dart';
 import 'package:tonica/ui/theme/tonica_theme.dart';
 
 class TonicaApp extends StatefulWidget {
-  const TonicaApp({super.key});
+  const TonicaApp({required this.profile, super.key});
+
+  /// The saved profile; null until onboarding creates it.
+  final ValueListenable<Profile?> profile;
 
   @override
   State<TonicaApp> createState() => _TonicaAppState();
@@ -13,7 +18,7 @@ class TonicaApp extends StatefulWidget {
 
 class _TonicaAppState extends State<TonicaApp> {
   // Built once: rebuilding the router would reset navigation.
-  late final GoRouter _router = buildRouter();
+  late final GoRouter _router = buildRouter(widget.profile);
 
   @override
   void dispose() {

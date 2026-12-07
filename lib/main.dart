@@ -1,7 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:tonica/app/app.dart';
 import 'package:tonica/core/audio/note_bus.dart';
+import 'package:tonica/data/attempt_repository.dart';
+import 'package:tonica/data/database.dart';
 import 'package:tonica/data/exercise_catalog.dart';
+import 'package:tonica/data/profile_repository.dart';
 import 'package:tonica/platform/mic_input.dart';
 import 'package:tonica/platform/midi_input.dart';
 import 'package:tonica/platform/synth.dart';
@@ -9,21 +12,41 @@ import 'package:tonica/ui/inject.dart';
 
 /// Composition root: creates the shared services once and hands them to
 /// the widget tree with `Inject`. The only file that sees every layer.
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final db = TonicaDatabase.onDevice();
+  final profiles = ProfileRepository(db);
+  final profile = await profiles.load();
+
   final bus = NoteBus();
+  final mic = MicInput(
+    bus,
+    // A new calibration (tuner, games) is kept for the next launch.
+    onCalibrated: (noiseFloorDb) =>
+        profiles.saveNoiseFloor(noiseFloorDb).ignore(),
+  );
+  if (profile?.noiseFloorDb case final noiseFloorDb?) {
+    mic.restoreNoiseFloor(noiseFloorDb);
+  }
+
   runApp(
     Inject<NoteBus>(
       value: bus,
       child: Inject<MicInput>(
-        value: MicInput(bus),
+        value: mic,
         child: Inject<MidiInput>(
           value: MidiInput(bus),
           child: Inject<Synth>(
             value: Synth(),
             child: Inject<ExerciseCatalog>(
               value: ExerciseCatalog(),
-              child: const TonicaApp(),
+              child: Inject<ProfileRepository>(
+                value: profiles,
+                child: Inject<AttemptRepository>(
+                  value: AttemptRepository(db),
+                  child: TonicaApp(profile: profiles.current),
+                ),
+              ),
             ),
           ),
         ),
