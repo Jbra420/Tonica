@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { formatNoteName, listPianoKeys } from '@/core/music';
 import { COLORS } from '@/ui/theme';
@@ -19,6 +19,13 @@ type PianoKeyboardProps = {
 
 const BLACK_KEY_WIDTH_RATIO = 0.6;
 const BLACK_KEY_HEIGHT_RATIO = 0.62;
+
+/**
+ * react-native-web waits 50 ms before `onPressIn` and drops taps shorter than
+ * that when there is no `onPress`. A key must sound on touch-down, so no delay.
+ * (`delayPressIn` only exists on web; native already fires on touch-down.)
+ */
+const KEY_PRESS_PROPS = Platform.select<object>({ web: { delayPressIn: 0 }, default: {} });
 
 /**
  * On-screen piano (RF-05). A pure view: pressing a key only calls `onKeyPress`;
@@ -48,6 +55,7 @@ export function PianoKeyboard({
         accessibilityRole="button"
         accessibilityLabel={name}
         onPressIn={() => onKeyPress?.(midi)}
+        {...KEY_PRESS_PROPS}
         style={[
           isBlack ? styles.blackKey : styles.whiteKey,
           style,

@@ -81,7 +81,7 @@
   "home.summary-title": "Tu progreso",
   "home.summary-empty": "Todavía no jugaste. ¡Empieza con un juego!",
   "home.summary-total": "Aciertos: {correct} de {total} ({percent}%)",
-  "home.summary-today": "Hoy: {count} respuestas · Racha: {streak} días",
+  "home.summary-today": "Hoy: {count} respuestas · Días seguidos: {streak}",
   "home.summary-exercise": "{title}: {correct}/{total}",
   "home.games": "Juegos",
   "home.tools": "Herramientas",
