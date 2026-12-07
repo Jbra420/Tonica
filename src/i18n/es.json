@@ -17,5 +17,20 @@
   "tuner.status-sharp": "Muy alta: afloja la clavija",
   "tuner.cents": "{cents} cents",
   "dev.latency": "Latencia: prom {average} ms · p95 {p95} ms · última {last} ms · n={count}",
-  "dev.latency-empty": "Latencia: sin datos todavía"
+  "dev.latency-empty": "Latencia: sin datos todavía",
+  "home.piano": "Teclado",
+  "piano.title": "Teclado",
+  "piano.intro": "Toca el teclado de la pantalla o conecta un teclado MIDI por USB. Las dos fuentes producen el mismo evento.",
+  "piano.midi-off": "MIDI apagado",
+  "piano.midi-unavailable": "MIDI no disponible en este dispositivo o navegador",
+  "piano.midi-waiting": "Conecta un teclado MIDI…",
+  "piano.midi-connected": "Teclado conectado: {names}",
+  "piano.octave-down": "Octava −",
+  "piano.octave-up": "Octava +",
+  "piano.last-events": "Últimas notas",
+  "piano.no-events": "Todavía no tocaste ninguna nota.",
+  "piano.event": "{name} · {source}",
+  "source.mic": "micrófono",
+  "source.midi": "MIDI",
+  "source.touch": "pantalla"
 }
