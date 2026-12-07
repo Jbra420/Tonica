@@ -104,7 +104,11 @@ Mantén actualizados en `package.json` y aquí: `npm run lint`, `npm run typeche
 | `npm run schemas:export` | (Hito 2) Exporta JSON Schema a `content/schema/` |
 | `python -m pytest tools/` | (Hito 3) Pruebas de las herramientas Python |
 
-Notas: el proyecto usa Expo SDK 58; `app/` está en la raíz (no en `src/app`). Las reglas de capas tienen una prueba en `src/architecture.test.ts`.
+Notas: el proyecto usa Expo SDK 58; `app/` está en la raíz (no en `src/app`). Las reglas de capas tienen una prueba en `src/architecture.test.ts`. Además de las capas de arriba existe `src/adapters/` (micrófono, MIDI, síntesis), que solo importa de `core` y solo usan las features (ver `docs/adr/0002-adapters-layer.md`).
+
+Herramientas Python: `pip install -r tools/requirements.txt`; `python tools/generate_synthetic_fixtures.py` regenera los audios sintéticos; `python tools/evaluate_detection.py` corre el banco de detección sobre `fixtures/audio/`.
+
+Ramas: `main` (versiones), `develop`, `feature` (integración). Cada actividad va en `feature-<actividad>` con PR hacia `feature`; al cerrar un hito, PR de `feature` hacia `develop`. El CI corre en cada PR hacia esas ramas.
 
 ## Definición de terminado
 
