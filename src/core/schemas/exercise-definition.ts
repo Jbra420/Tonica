@@ -22,6 +22,8 @@ const BaseExerciseSchema = z.object({
   version: z.literal(1),
   /** i18n key of the visible title, e.g. `exercise.note-catch.title`. */
   titleKey: z.string().min(1),
+  /** Optional per-instrument title (e.g. "Encuentra la tecla" for piano). */
+  titleKeyByInstrument: z.partialRecord(InstrumentSchema, z.string().min(1)).optional(),
   /** i18n key of the short instructions shown before starting. */
   instructionsKey: z.string().min(1),
   instruments: z.array(InstrumentSchema).min(1),

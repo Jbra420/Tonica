@@ -14,6 +14,18 @@ export default function HomeScreen() {
       <Text style={styles.subtitle}>{t('home.subtitle')}</Text>
       <Button label={t('home.tuner')} onPress={() => router.push('/tuner')} />
       <Button label={t('home.piano')} onPress={() => router.push('/piano')} />
+      <Button
+        label={t('home.note-catch')}
+        onPress={() => router.push('/exercise/ear.note-catch?instrument=guitar')}
+      />
+      <Button
+        label={t('home.find-key')}
+        onPress={() => router.push('/exercise/ear.note-catch?instrument=piano')}
+      />
+      <Button
+        label={t('home.pitch-direction')}
+        onPress={() => router.push('/exercise/ear.pitch-direction')}
+      />
     </Screen>
   );
 }
