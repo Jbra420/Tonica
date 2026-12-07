@@ -33,14 +33,20 @@ jobs:
         with:
           name: detector-output
           path: fixtures/audio/*.detected.json
-          if-no-files-found: ignore
+          if-no-files-found: error
 
   tools:
     # The name is a required check in the branch ruleset; keep it as is.
     name: Python tools (pytest + detection benchmark)
     runs-on: ubuntu-latest
+    # The benchmark reads the detector output written by `flutter test`.
+    needs: app
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: detector-output
+          path: fixtures/audio
       - id: check
         run: echo "has_tools=$([ -f tools/requirements.txt ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
@@ -53,6 +59,8 @@ jobs:
         run: pip install -r tools/requirements.txt
       - if: steps.check.outputs.has_tools == 'true'
         run: python -m pytest tools/
+      - if: steps.check.outputs.has_tools == 'true'
+        run: python tools/evaluate_detection.py
 
   legacy-react-native:
     # Temporary: the React Native app stays until the Flutter Phase 0 is done.
