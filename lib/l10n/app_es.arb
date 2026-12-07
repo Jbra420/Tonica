@@ -9,5 +9,47 @@
   "exercisePitchDirectionTitle": "¿Sube o baja?",
   "exercisePitchDirectionInstructions": "Escucha dos notas. ¿La segunda sube o baja?",
   "exerciseOptionUp": "Sube",
-  "exerciseOptionDown": "Baja"
+  "exerciseOptionDown": "Baja",
+  "homeTunerButton": "Afinador",
+  "tunerTitle": "Afinador",
+  "micIntroTitle": "Vamos a escucharte",
+  "micIntroBody": "Tónica usa el micrófono para oír tu instrumento. El audio nunca sale de tu teléfono.",
+  "micIntroButton": "Activar micrófono",
+  "micDeniedTitle": "No puedo oírte",
+  "micDeniedBody": "Sin micrófono no sé qué tocas. Actívalo en los ajustes del teléfono y vuelve a intentarlo.",
+  "micFailedBody": "El micrófono no respondió. ¿Lo está usando otra app?",
+  "micRetryButton": "Intentar de nuevo",
+  "micCalibratingTitle": "Silencio un momento…",
+  "micCalibratingBody": "Estoy midiendo el ruido de la sala para no confundirlo con tu instrumento.",
+  "tunerPlayPrompt": "Toca una cuerda",
+  "tunerInTune": "¡Afinada!",
+  "tunerTooLow": "Sube un poco",
+  "tunerTooHigh": "Baja un poco",
+  "tunerCents": "{cents} cents",
+  "@tunerCents": {
+    "placeholders": {
+      "cents": {
+        "type": "String"
+      }
+    }
+  },
+  "tunerStringLabel": "Cuerda {number}",
+  "@tunerStringLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "debugLatency": "latencia {lastMs} ms · p95 {p95Ms} ms",
+  "@debugLatency": {
+    "placeholders": {
+      "lastMs": {
+        "type": "String"
+      },
+      "p95Ms": {
+        "type": "String"
+      }
+    }
+  }
 }
