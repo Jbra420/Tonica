@@ -2,5 +2,12 @@
   "@@locale": "es",
   "appTitle": "Tónica",
   "homeGreeting": "¡Hola! Soy Tono",
-  "homeSubtitle": "Toca a Tono para ver cómo se siente."
+  "homeSubtitle": "Toca a Tono para ver cómo se siente.",
+  "exerciseNoteCatchTitle": "Atrapa la nota",
+  "exerciseFindKeyTitle": "Encuentra la tecla",
+  "exerciseNoteCatchInstructions": "Escucha la nota y tócala en tu instrumento.",
+  "exercisePitchDirectionTitle": "¿Sube o baja?",
+  "exercisePitchDirectionInstructions": "Escucha dos notas. ¿La segunda sube o baja?",
+  "exerciseOptionUp": "Sube",
+  "exerciseOptionDown": "Baja"
 }
