@@ -4,34 +4,42 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useMic } from '@/adapters/mic-input';
 import { useMidiInput } from '@/adapters/midi-input';
 import { pressScreenKey } from '@/adapters/touch-input';
-import { getCurrentQuestion, type AttemptEvaluation } from '@/core/exercises';
+import { findExercise, getCurrentQuestion, type AttemptEvaluation } from '@/core/exercises';
 import { formatNoteName } from '@/core/music';
 import type { ExerciseDefinition, Instrument } from '@/core/schemas';
+import { recordAttempt, useProfile } from '@/data';
 import { t, type TranslationKey } from '@/i18n';
 import { Button } from '@/ui/button';
 import { Screen } from '@/ui/screen';
 import { COLORS, FONT_SIZES, SPACING } from '@/ui/theme';
 
-import { findExercise } from './exercise-catalog';
 import { InstrumentView } from './instrument-view';
 import { useExerciseSession, type AttemptListener } from './use-exercise-session';
 
 type ExerciseRunnerViewProps = {
   exerciseId: string;
-  /** From the profile. Decides the instrument view and the note input. */
-  instrument: Instrument;
-  onAttempt?: AttemptListener;
   onExit: () => void;
 };
 
-/** Generic screen for any exercise JSON (RF-06, RF-07). */
-export function ExerciseRunnerView({
-  exerciseId,
-  instrument,
-  onAttempt,
-  onExit,
-}: ExerciseRunnerViewProps) {
+type RunnerProps = {
+  definition: ExerciseDefinition;
+  /** From the profile. Decides the instrument view and the note input. */
+  instrument: Instrument;
+  onAttempt: AttemptListener;
+  onExit: () => void;
+};
+
+function saveAttempt(attempt: Parameters<AttemptListener>[0]): void {
+  recordAttempt(attempt).catch((error: unknown) =>
+    console.error('[exercise-runner] could not save attempt', error),
+  );
+}
+
+/** Generic screen for any exercise JSON (RF-06, RF-07). Attempts are saved locally (RF-08). */
+export function ExerciseRunnerView({ exerciseId, onExit }: ExerciseRunnerViewProps) {
   const definition = useMemo(() => findExercise(exerciseId), [exerciseId]);
+  const { profile } = useProfile();
+  if (!profile) return null;
   if (!definition) {
     return (
       <Screen>
@@ -41,7 +49,12 @@ export function ExerciseRunnerView({
     );
   }
   return (
-    <Runner definition={definition} instrument={instrument} onAttempt={onAttempt} onExit={onExit} />
+    <Runner
+      definition={definition}
+      instrument={profile.instrument}
+      onAttempt={saveAttempt}
+      onExit={onExit}
+    />
   );
 }
 
@@ -49,12 +62,7 @@ function titleKeyFor(definition: ExerciseDefinition, instrument: Instrument): Tr
   return (definition.titleKeyByInstrument?.[instrument] ?? definition.titleKey) as TranslationKey;
 }
 
-function Runner({
-  definition,
-  instrument,
-  onAttempt,
-  onExit,
-}: Omit<ExerciseRunnerViewProps, 'exerciseId'> & { definition: ExerciseDefinition }) {
+function Runner({ definition, instrument, onAttempt, onExit }: RunnerProps) {
   const { session, start, replay, answer } = useExerciseSession(definition, instrument, onAttempt);
   const needsMic = definition.kind === 'play-note' && instrument === 'guitar';
   const mic = useMic();
