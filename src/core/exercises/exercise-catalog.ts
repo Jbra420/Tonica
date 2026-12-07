@@ -1,4 +1,4 @@
-import { ExerciseDefinitionSchema, type ExerciseDefinition } from '@/core/schemas';
+import { ExerciseDefinitionSchema, type ExerciseDefinition } from '../schemas';
 
 import noteCatch from '../../../content/exercises/ear.note-catch.json';
 import pitchDirection from '../../../content/exercises/ear.pitch-direction.json';
