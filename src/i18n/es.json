@@ -86,5 +86,6 @@
   "home.games": "Juegos",
   "home.tools": "Herramientas",
   "home.change-profile": "Cambiar instrumento o nivel",
-  "common.loading": "Cargando…"
+  "common.loading": "Cargando…",
+  "common.back": "Atrás"
 }
