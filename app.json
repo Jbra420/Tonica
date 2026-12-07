@@ -46,7 +46,8 @@
             "android.permission.MODIFY_AUDIO_SETTINGS"
           ]
         }
-      ]
+      ],
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true,

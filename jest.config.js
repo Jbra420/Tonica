@@ -13,6 +13,7 @@ module.exports = {
     '!src/**/*.test.{ts,tsx}',
     '!src/**/test-fixtures.ts',
     '!src/**/test-wav.ts',
+    '!src/**/test-database.ts',
   ],
   coverageDirectory: '<rootDir>/reports/jest-coverage',
   coverageReporters: ['text-summary', 'lcov'],
