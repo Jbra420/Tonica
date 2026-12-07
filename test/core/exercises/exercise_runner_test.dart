@@ -129,4 +129,13 @@ void main() {
     expect(xpForAnswer(isCorrect: true, streak: 4), 16);
     expect(xpForAnswer(isCorrect: true, streak: 30), 20);
   });
+
+  test('falling notes land sooner at higher levels', () {
+    final times = [for (final l in SkillLevel.values) answerTimeMsFor(l)];
+    expect(
+      times,
+      orderedEquals(<int>[...times]..sort((a, b) => b.compareTo(a))),
+    );
+    expect(times.first, greaterThanOrEqualTo(6000));
+  });
 }

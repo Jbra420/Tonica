@@ -1,3 +1,5 @@
+import 'package:tonica/core/models/instrument.dart';
+
 /// Stars for a finished session: 3 from 90 %, 2 from 70 %, 1 from 40 %.
 int starsFor({required int correct, required int total}) {
   if (total <= 0) return 0;
@@ -14,3 +16,11 @@ int xpForAnswer({required bool isCorrect, required int streak}) {
   if (!isCorrect) return 0;
   return 10 + (2 * (streak - 1)).clamp(0, 10);
 }
+
+/// How long a falling note takes to land, by level: beginners get time
+/// to find the note; advanced players must react fast.
+int answerTimeMsFor(SkillLevel level) => switch (level) {
+  SkillLevel.beginner => 8000,
+  SkillLevel.intermediate => 6000,
+  SkillLevel.advanced => 4500,
+};
