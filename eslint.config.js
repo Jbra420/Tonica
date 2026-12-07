@@ -25,29 +25,43 @@ function buildFeatureIsolationZones() {
 
 /**
  * Layers (each one imports only from the ones below it):
- *   app -> features -> instruments -> ui -> data -> core
+ *   app -> features -> instruments -> ui -> adapters / data -> core
+ * adapters wrap native input/output (mic, MIDI, synth); see docs/adr/0002.
  * i18n is shared and may be imported from any layer except core.
  */
 const LAYER_ZONES = [
   {
     target: './src/core',
-    from: ['./app', './src/features', './src/instruments', './src/ui', './src/data', './src/i18n'],
+    from: [
+      './app',
+      './src/features',
+      './src/instruments',
+      './src/ui',
+      './src/data',
+      './src/adapters',
+      './src/i18n',
+    ],
     message: 'core es TypeScript puro: no importa de capas superiores.',
   },
   {
     target: './src/data',
-    from: ['./app', './src/features', './src/instruments', './src/ui'],
+    from: ['./app', './src/features', './src/instruments', './src/ui', './src/adapters'],
     message: 'data solo puede importar de core.',
   },
   {
+    target: './src/adapters',
+    from: ['./app', './src/features', './src/instruments', './src/ui', './src/data'],
+    message: 'adapters solo puede importar de core.',
+  },
+  {
     target: './src/ui',
-    from: ['./app', './src/features', './src/instruments', './src/data'],
-    message: 'ui no importa de features, instruments ni data.',
+    from: ['./app', './src/features', './src/instruments', './src/data', './src/adapters'],
+    message: 'ui no importa de features, instruments, data ni adapters.',
   },
   {
     target: './src/instruments',
-    from: ['./app', './src/features', './src/data'],
-    message: 'instruments no importa de app, features ni data.',
+    from: ['./app', './src/features', './src/data', './src/adapters'],
+    message: 'instruments no importa de app, features, data ni adapters.',
   },
   {
     target: './src/features',
@@ -56,7 +70,7 @@ const LAYER_ZONES = [
   },
   {
     target: './app',
-    from: ['./src/data', './src/core', './src/instruments'],
+    from: ['./src/data', './src/core', './src/instruments', './src/adapters'],
     message: 'app solo compone piezas de features/ y ui/.',
   },
 ];
@@ -69,7 +83,7 @@ module.exports = defineConfig([
     languageOptions: { globals: globals.node },
   },
   {
-    ignores: ['dist/*', 'coverage/*', 'android/*', 'ios/*', '.expo/*', 'tools/*', 'workers/*'],
+    ignores: ['dist/*', 'reports/*', 'android/*', 'ios/*', '.expo/*', 'tools/*', 'workers/*'],
   },
   {
     rules: {
