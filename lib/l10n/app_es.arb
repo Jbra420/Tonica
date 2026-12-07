@@ -1,8 +1,6 @@
 {
   "@@locale": "es",
   "appTitle": "Tónica",
-  "homeGreeting": "¡Hola! Soy Tono",
-  "homeSubtitle": "Toca a Tono para ver cómo se siente.",
   "exerciseNoteCatchTitle": "Atrapa la nota",
   "exerciseFindKeyTitle": "Encuentra la tecla",
   "exerciseNoteCatchInstructions": "Escucha la nota y tócala en tu instrumento.",
@@ -146,5 +144,66 @@
   },
   "exerciseTimeUp": "¡Se acabó el tiempo!",
   "exerciseNotFound": "No encontramos este juego.",
-  "homeGamesTitle": "Juegos"
+  "onboardingWelcomeTitle": "¡Hola! Soy Tono",
+  "onboardingWelcomeBody": "Te acompañaré a aprender música con juegos de 5 minutos al día.",
+  "onboardingStart": "Empezar",
+  "onboardingInstrumentTitle": "¿Qué vas a tocar?",
+  "instrumentGuitar": "Guitarra",
+  "instrumentPiano": "Piano",
+  "onboardingLevelTitle": "¿Cuánto sabes ya?",
+  "levelBeginner": "Empiezo de cero",
+  "levelBeginnerBody": "Nunca he tocado o recién empiezo.",
+  "levelIntermediate": "Sé algo",
+  "levelIntermediateBody": "Conozco algunas notas.",
+  "levelAdvanced": "Toco bastante",
+  "levelAdvancedBody": "Quiero retos rápidos.",
+  "onboardingContinue": "Continuar",
+  "onboardingSkipMic": "Ahora no",
+  "onboardingDoneTitle": "¡Todo listo!",
+  "onboardingDoneBody": "Cada día te espera una meta pequeña. ¡Vamos a jugar!",
+  "onboardingDoneButton": "¡A jugar!",
+  "homeLevel": "Nivel {level}",
+  "@homeLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "homeXpProgress": "{xp} / {nextXp} XP",
+  "@homeXpProgress": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      },
+      "nextXp": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDayStreak": "{count, plural, =0{Sin racha} =1{1 día} other{{count} días}}",
+  "@homeDayStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDailyGoal": "{xp} de {goal} XP hoy",
+  "@homeDailyGoal": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "homeGreetingFresh": "¿Jugamos un rato?",
+  "homeGreetingKeepGoing": "¡Vas muy bien! Un poco más.",
+  "homeGreetingGoalDone": "¡Meta de hoy cumplida!",
+  "homeGamesTitle": "Juegos",
+  "homeToolsTitle": "Herramientas",
+  "homeEditProfile": "Cambiar instrumento o nivel"
 }

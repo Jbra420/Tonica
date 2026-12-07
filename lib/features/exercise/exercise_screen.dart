@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tonica/core/models/exercise_definition.dart';
 import 'package:tonica/core/models/instrument.dart';
+import 'package:tonica/data/attempt_repository.dart';
 import 'package:tonica/data/exercise_catalog.dart';
 import 'package:tonica/features/exercise/exercise_session.dart';
 import 'package:tonica/l10n/app_localizations.dart';
@@ -30,6 +31,9 @@ class ExerciseScreen extends StatefulWidget {
 class _ExerciseScreenState extends State<ExerciseScreen> {
   late final Future<ExerciseDefinition?> _definition =
       Inject.of<ExerciseCatalog>(context).byId(widget.exerciseId);
+  late final AttemptRepository _attempts = Inject.of<AttemptRepository>(
+    context,
+  );
 
   /// Changing the key throws the old session away and builds a new one.
   int _round = 0;
@@ -49,6 +53,9 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
             level: widget.level,
             onRepeat: () => setState(() => _round++),
             onExit: widget.onExit,
+            // Saved as soon as it happens (RF-08): leaving mid-session
+            // keeps the answers given so far.
+            onAttempt: (attempt) => _attempts.add(attempt).ignore(),
           );
         }
         final isLoading = snapshot.connectionState != ConnectionState.done;
