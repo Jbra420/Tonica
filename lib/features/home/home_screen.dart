@@ -1,13 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tonica/l10n/app_localizations.dart';
 import 'package:tonica/ui/mascot/mascot.dart';
+import 'package:tonica/ui/theme/tonica_colors.dart';
 import 'package:tonica/ui/widgets/bouncy_button.dart';
 import 'package:tonica/ui/widgets/tonica_scaffold.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({required this.onOpenTuner, super.key});
+  const HomeScreen({
+    required this.onOpenTuner,
+    required this.onOpenPiano,
+    super.key,
+  });
 
   final VoidCallback onOpenTuner;
+  final VoidCallback onOpenPiano;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -43,6 +49,14 @@ class _HomeScreenState extends State<HomeScreen> {
               label: l10n.homeTunerButton,
               icon: Icons.graphic_eq,
               onPressed: widget.onOpenTuner,
+            ),
+            const SizedBox(height: 16),
+            BouncyButton(
+              label: l10n.homePianoButton,
+              icon: Icons.piano,
+              color: TonicaColors.surfaceHigh,
+              foregroundColor: TonicaColors.text,
+              onPressed: widget.onOpenPiano,
             ),
           ],
         ),

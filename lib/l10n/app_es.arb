@@ -51,5 +51,37 @@
         "type": "String"
       }
     }
+  },
+  "homePianoButton": "Teclado",
+  "pianoTitle": "Teclado",
+  "pianoPrompt": "Toca las teclas o conecta tu teclado MIDI",
+  "midiConnectButton": "Conectar MIDI",
+  "midiConnected": "{name} conectado",
+  "@midiConnected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "midiSheetTitle": "Teclados MIDI",
+  "midiSheetEmpty": "Conecta tu teclado por USB o busca uno por Bluetooth.",
+  "midiScanBluetooth": "Buscar por Bluetooth",
+  "midiBluetoothOff": "Activa el Bluetooth y permite el acceso para buscar teclados.",
+  "midiDisconnect": "Desconectar",
+  "midiConnectFailed": "No se pudo conectar. Prueba de nuevo.",
+  "noteSourceMic": "micrófono",
+  "noteSourceMidi": "MIDI",
+  "noteSourceTouch": "pantalla",
+  "pianoLastNote": "Última nota: {note} desde {source}",
+  "@pianoLastNote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
   }
 }
