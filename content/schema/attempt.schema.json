@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "exerciseId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["play-note", "choose-answer", "play-sequence", "play-chord"]
+    },
+    "instrument": {
+      "type": "string",
+      "enum": ["guitar", "piano"]
+    },
+    "isCorrect": {
+      "type": "boolean"
+    },
+    "source": {
+      "type": "string",
+      "enum": ["mic", "midi", "touch"]
+    },
+    "expectedMidi": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 127
+    },
+    "receivedMidi": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 127
+    },
+    "offsetCents": {
+      "type": "number"
+    },
+    "correctOption": {
+      "type": "string"
+    },
+    "chosenOption": {
+      "type": "string"
+    },
+    "responseTimeMs": {
+      "type": "number",
+      "minimum": 0
+    },
+    "createdAtMs": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    }
+  },
+  "required": [
+    "id",
+    "exerciseId",
+    "kind",
+    "instrument",
+    "isCorrect",
+    "responseTimeMs",
+    "createdAtMs"
+  ],
+  "additionalProperties": false
+}
