@@ -13,6 +13,7 @@ export default function HomeScreen() {
       <Text style={styles.title}>{t('home.title')}</Text>
       <Text style={styles.subtitle}>{t('home.subtitle')}</Text>
       <Button label={t('home.tuner')} onPress={() => router.push('/tuner')} />
+      <Button label={t('home.piano')} onPress={() => router.push('/piano')} />
     </Screen>
   );
 }
