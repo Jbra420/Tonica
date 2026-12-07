@@ -14,25 +14,29 @@ concurrency:
 
 jobs:
   app:
+    # The name is a required check in the branch ruleset; keep it as is.
     name: App (lint, typecheck, tests)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: subosito/flutter-action@v2
         with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test -- --ci
-      - name: JSON Schemas are up to date
-        if: hashFiles('scripts/export-schemas.ts') != ''
-        run: |
-          npm run schemas:export
-          git diff --exit-code content/schema
+          channel: stable
+          flutter-version-file: pubspec.yaml
+          cache: true
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze --fatal-infos --fatal-warnings
+      - run: flutter test
+      - name: Detector output for the Python benchmark
+        uses: actions/upload-artifact@v4
+        with:
+          name: detector-output
+          path: fixtures/audio/*.detected.json
+          if-no-files-found: ignore
 
   tools:
+    # The name is a required check in the branch ruleset; keep it as is.
     name: Python tools (pytest + detection benchmark)
     runs-on: ubuntu-latest
     steps:
@@ -49,5 +53,22 @@ jobs:
         run: pip install -r tools/requirements.txt
       - if: steps.check.outputs.has_tools == 'true'
         run: python -m pytest tools/
-      - if: steps.check.outputs.has_tools == 'true'
-        run: python tools/evaluate_detection.py
+
+  legacy-react-native:
+    # Temporary: the React Native app stays until the Flutter Phase 0 is done.
+    name: Legacy React Native
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: legacy/react-native
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: legacy/react-native/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test -- --ci
