@@ -12,4 +12,4 @@ flutter build web --no-web-resources-cdn   # web sin internet
 dart format . && flutter analyze && flutter test
 ```
 
-El código React Native de la Fase 0 anterior vive en `legacy/react-native/` hasta cerrar la Fase 0 en Flutter.
+La versión anterior en React Native se borró al cerrar la Fase 0 en Flutter; sigue en el historial de git (commits anteriores a este cambio).
