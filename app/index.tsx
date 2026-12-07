@@ -1,18 +1,12 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
 
-import { t } from '@/i18n';
+import { HomeView, type HomeDestination } from '@/features/home';
 
 export default function HomeScreen() {
-  return (
-    <View style={styles.container}>
-      <Text style={styles.title}>{t('home.title')}</Text>
-      <Text style={styles.subtitle}>{t('home.subtitle')}</Text>
-    </View>
-  );
+  const router = useRouter();
+  function navigate(destination: HomeDestination) {
+    if (destination.kind === 'exercise') router.push(`/exercise/${destination.exerciseId}`);
+    else router.push(`/${destination.kind}`);
+  }
+  return <HomeView onNavigate={navigate} />;
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 8 },
-  title: { fontSize: 32, fontWeight: '700' },
-  subtitle: { fontSize: 16, textAlign: 'center' },
-});

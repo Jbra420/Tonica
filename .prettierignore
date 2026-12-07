@@ -3,7 +3,7 @@ node_modules
 dist
 android
 ios
-coverage
+reports
 package-lock.json
 *.pdf
 CLAUDE.md
