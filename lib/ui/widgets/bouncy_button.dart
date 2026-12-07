@@ -11,6 +11,7 @@ class BouncyButton extends StatefulWidget {
     this.icon,
     this.color = TonicaColors.amber,
     this.foregroundColor = TonicaColors.night,
+    this.disabledColor,
     super.key,
   });
 
@@ -19,6 +20,10 @@ class BouncyButton extends StatefulWidget {
   final IconData? icon;
   final Color color;
   final Color foregroundColor;
+
+  /// Color while [onPressed] is null. Null greys the button out; a game
+  /// sets it to keep showing a locked-in answer as right or wrong.
+  final Color? disabledColor;
 
   @override
   State<BouncyButton> createState() => _BouncyButtonState();
@@ -35,7 +40,9 @@ class _BouncyButtonState extends State<BouncyButton> {
   @override
   Widget build(BuildContext context) {
     final isEnabled = widget.onPressed != null;
-    final color = isEnabled ? widget.color : TonicaColors.surfaceHigh;
+    final color = isEnabled
+        ? widget.color
+        : widget.disabledColor ?? TonicaColors.surfaceHigh;
     // Darker band under the pill: pressing "sinks" the button into it.
     final depth = _isPressed ? 1.0 : 5.0;
     return Semantics(
@@ -83,7 +90,7 @@ class _BouncyButtonState extends State<BouncyButton> {
                     widget.label,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: isEnabled
+                      color: isEnabled || widget.disabledColor != null
                           ? widget.foregroundColor
                           : TonicaColors.textMuted,
                     ),
