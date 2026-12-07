@@ -22,10 +22,10 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version-file: pubspec.yaml
+          flutter-version: 3.50.2
           cache: true
       - run: flutter pub get
-      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: dart format --output=none --set-exit-if-changed $(git ls-files '*.dart')
       - run: flutter analyze --fatal-infos --fatal-warnings
       - run: flutter test
       - name: Detector output for the Python benchmark
