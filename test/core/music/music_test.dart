@@ -67,6 +67,14 @@ void main() {
     });
   });
 
+  test('guitarPositionsOf lists every string that reaches the note', () {
+    expect(guitarPositionsOf(45, maxFret: 5), [
+      (stringNumber: 6, fret: 5),
+      (stringNumber: 5, fret: 0),
+    ]);
+    expect(guitarPositionsOf(30), isEmpty);
+  });
+
   group('piano', () {
     test('black keys and white key layout', () {
       expect(isBlackKey(61), isTrue);

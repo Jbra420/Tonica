@@ -26,3 +26,17 @@ StringReading nearestGuitarString(
     offsetCents: (exact - openMidi) * 100,
   );
 }
+
+/// A place on the guitar neck. Fret 0 is the open string.
+typedef FretPosition = ({int stringNumber, int fret});
+
+/// Every place on the neck, up to [maxFret], where [midi] can be played.
+List<FretPosition> guitarPositionsOf(
+  int midi, {
+  int maxFret = 12,
+  List<int> tuningMidi = standardGuitarTuningMidi,
+}) => [
+  for (var i = 0; i < tuningMidi.length; i++)
+    if (midi - tuningMidi[i] >= 0 && midi - tuningMidi[i] <= maxFret)
+      (stringNumber: tuningMidi.length - i, fret: midi - tuningMidi[i]),
+];
