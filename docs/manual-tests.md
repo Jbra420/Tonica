@@ -13,3 +13,13 @@ Lo que las pruebas automáticas no cubren. Hazlas en el Android real (y en el iP
 7. Habla o haz ruido sin tocar: no deben aparecer notas falsas de forma sostenida.
 8. En modo debug, mira la insignia de latencia: anota "latencia" y "p95" (meta < 100 ms).
 9. Modo avión: todo funciona igual.
+
+## Hito 4 — Teclado MIDI y teclado en pantalla (RF-04, RF-05)
+
+1. Teclado en pantalla: toca teclas blancas y negras; suena la nota, la tecla se ilumina con su color y sube una burbuja con el nombre.
+2. Toca con dos o tres dedos a la vez: suenan todas. Desliza un dedo: suena cada tecla que cruzas.
+3. Mide a ojo la demora entre tocar y oír (meta < 100 ms). Anota si se siente lenta.
+4. Teclado MIDI por USB (Android con OTG): "Conectar MIDI" → aparece en la lista → al tocarlo queda "conectado". Cada tecla real ilumina la tecla en pantalla y muestra "desde MIDI".
+5. Desconecta el cable y vuelve a conectarlo: se reconecta solo.
+6. Bluetooth: "Buscar por Bluetooth" pide permiso; el teclado BLE aparece y se conecta.
+7. iPhone: sonido al tocar con el micrófono activo en otra pantalla (sesión de audio compartida).
