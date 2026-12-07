@@ -1,0 +1,6 @@
+{
+  "description": "Piano-like C4, 12 cents sharp, slight inharmonicity and background noise.",
+  "expectedMidi": 60,
+  "expectedOffsetCents": 12,
+  "isSynthetic": true
+}

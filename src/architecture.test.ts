@@ -13,6 +13,7 @@ const ROOT = path.resolve(__dirname, '..');
 const PROBE_FILES = [
   'src/core/arch-probe.ts',
   'src/data/arch-probe.ts',
+  'src/adapters/arch-probe.ts',
   'src/features/arch-probe-a/index.ts',
   'src/features/arch-probe-b/index.ts',
 ];
@@ -55,6 +56,16 @@ describe('layer rules', () => {
   it('blocks app -> data', async () => {
     const rules = await lintAt('app/fake.tsx', "export * from '@/data/arch-probe';\n");
     expect(rules).toContain('import/no-restricted-paths');
+  });
+
+  it('blocks app -> adapters and adapters -> features', async () => {
+    const fromApp = await lintAt('app/fake.tsx', "export * from '@/adapters/arch-probe';\n");
+    const fromAdapter = await lintAt(
+      'src/adapters/fake.ts',
+      "export * from '@/features/arch-probe-a';\n",
+    );
+    expect(fromApp).toContain('import/no-restricted-paths');
+    expect(fromAdapter).toContain('import/no-restricted-paths');
   });
 
   it('blocks one feature importing another', async () => {
