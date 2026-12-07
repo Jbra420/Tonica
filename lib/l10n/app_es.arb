@@ -83,5 +83,68 @@
         "type": "String"
       }
     }
-  }
+  },
+  "gameStreak": "{count} seguidas",
+  "@gameStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gameXp": "+{xp} XP",
+  "@gameXp": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsTitle3": "¡Increíble!",
+  "resultsTitle2": "¡Muy bien!",
+  "resultsTitle1": "¡Buen intento!",
+  "resultsTitle0": "Sigue practicando",
+  "resultsScore": "{correct} de {total} correctas",
+  "@resultsScore": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsXp": "+{xp} XP",
+  "@resultsXp": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsBestStreak": "Mejor racha: {count}",
+  "@resultsBestStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsRepeat": "Otra vez",
+  "resultsExit": "Salir",
+  "exerciseListen": "Escucha…",
+  "exercisePlayIt": "¡Tócala antes de que caiga!",
+  "exerciseReplay": "Escuchar otra vez",
+  "exerciseAnswerWas": "Era {note}",
+  "@exerciseAnswerWas": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseTimeUp": "¡Se acabó el tiempo!",
+  "exerciseNotFound": "No encontramos este juego.",
+  "homeGamesTitle": "Juegos"
 }

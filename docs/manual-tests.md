@@ -23,3 +23,15 @@ Lo que las pruebas automáticas no cubren. Hazlas en el Android real (y en el iP
 5. Desconecta el cable y vuelve a conectarlo: se reconecta solo.
 6. Bluetooth: "Buscar por Bluetooth" pide permiso; el teclado BLE aparece y se conecta.
 7. iPhone: sonido al tocar con el micrófono activo en otra pantalla (sesión de audio compartida).
+
+## Hito 5 — Juegos "Atrapa la nota", "Encuentra la tecla" y "¿Sube o baja?" (RF-06, RF-07)
+
+1. "Encuentra la tecla" (piano): suena la nota y cae una burbuja con su nombre; toca la tecla correcta antes de que llegue al piso. Acierto: confeti, "+XP", Tono feliz y la barra de progreso en verde.
+2. Toca una tecla equivocada: la pantalla tiembla, el teléfono vibra, la tecla tocada se pinta de rojo y la correcta de verde, suena la nota correcta y aparece "Era …".
+3. No toques nada: la burbuja tiembla cerca del piso, el piso se pone rojo y al llegar aparece "¡Se acabó el tiempo!".
+4. Con teclado MIDI conectado: la misma partida se juega desde el teclado real.
+5. "Atrapa la nota" (guitarra): primera vez pide micrófono y calibra. La nota de ejemplo NO debe contar como respuesta (el juego espera ~1 s tras el sonido). Toca la nota en cualquier octava: acierto. Tras responder, el mástil muestra en verde dónde estaba.
+6. "¿Sube o baja?": escuchas dos notas, eliges "Sube" o "Baja"; la correcta queda verde y la elegida (si falló) roja. "Escuchar otra vez" repite las notas.
+7. Racha: 3 aciertos seguidos hacen que Tono celebre y la llama se agrande.
+8. Al terminar: estrellas una a una, aciertos, XP y mejor racha. "Otra vez" empieza con preguntas nuevas; "Salir" vuelve al inicio.
+9. Mide a ojo la demora entre tocar y ver el resultado (meta < 100 ms).
