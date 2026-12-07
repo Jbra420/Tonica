@@ -16,6 +16,17 @@
           "type": "string",
           "minLength": 1
         },
+        "titleKeyByInstrument": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": ["guitar", "piano"]
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
         "instructionsKey": {
           "type": "string",
           "minLength": 1
@@ -104,6 +115,17 @@
           "type": "string",
           "minLength": 1
         },
+        "titleKeyByInstrument": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": ["guitar", "piano"]
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
         "instructionsKey": {
           "type": "string",
           "minLength": 1
@@ -191,6 +213,17 @@
           "type": "string",
           "minLength": 1
         },
+        "titleKeyByInstrument": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": ["guitar", "piano"]
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
         "instructionsKey": {
           "type": "string",
           "minLength": 1
@@ -274,6 +307,17 @@
         "titleKey": {
           "type": "string",
           "minLength": 1
+        },
+        "titleKeyByInstrument": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": ["guitar", "piano"]
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
         },
         "instructionsKey": {
           "type": "string",
