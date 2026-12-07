@@ -16,7 +16,7 @@ import type { CaptureChunk } from './mic-capture.types';
 export const DEFAULT_NOISE_FLOOR_DB = -60;
 export const CALIBRATION_DURATION_MS = 1500;
 /** Calibration results are clamped so a broken reading cannot disable or flood detection. */
-const NOISE_FLOOR_LIMITS_DB = { min: -80, max: -25 } as const;
+const NOISE_FLOOR_LIMITS_DB = { min: -80, max: -40 } as const;
 
 type ChunkHandler = (chunk: CaptureChunk) => void;
 
