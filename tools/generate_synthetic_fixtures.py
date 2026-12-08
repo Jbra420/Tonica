@@ -1,6 +1,7 @@
 """Writes the synthetic benchmark files to fixtures/audio/ (16-bit mono WAV + JSON).
 
 Run: python tools/generate_synthetic_fixtures.py
+Then: flutter test test/content  (content check) and flutter test test/core/audio
 """
 
 from __future__ import annotations

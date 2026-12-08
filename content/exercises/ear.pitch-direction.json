@@ -1,15 +1,13 @@
 {
   "id": "ear.pitch-direction",
   "version": 1,
-  "kind": "choose-answer",
-  "titleKey": "exercise.pitch-direction.title",
-  "instructionsKey": "exercise.pitch-direction.instructions",
+  "kind": "chooseAnswer",
+  "titleKey": "exercisePitchDirectionTitle",
+  "instructionsKey": "exercisePitchDirectionInstructions",
   "instruments": ["guitar", "piano"],
   "questionCount": 10,
-  "question": {
-    "type": "pitch-direction",
-    "range": { "lowMidi": 55, "highMidi": 79 },
-    "minIntervalSemitones": 2,
-    "maxIntervalSemitones": 7
-  }
+  "questionType": "pitchDirection",
+  "range": { "lowMidi": 55, "highMidi": 79 },
+  "minIntervalSemitones": 2,
+  "maxIntervalSemitones": 7
 }

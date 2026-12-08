@@ -1,24 +1,16 @@
 {
   "id": "ear.note-catch",
   "version": 1,
-  "kind": "play-note",
-  "titleKey": "exercise.note-catch.title",
-  "titleKeyByInstrument": {
-    "piano": "exercise.find-key.title"
-  },
-  "instructionsKey": "exercise.note-catch.instructions",
+  "kind": "playNote",
+  "titleKey": "exerciseNoteCatchTitle",
+  "titleKeyByInstrument": { "piano": "exerciseFindKeyTitle" },
+  "instructionsKey": "exerciseNoteCatchInstructions",
   "instruments": ["guitar", "piano"],
   "questionCount": 8,
-  "stimulus": "sound",
+  "stimulus": "soundAndVisual",
   "noteRanges": {
-    "guitar": {
-      "lowMidi": 40,
-      "highMidi": 64
-    },
-    "piano": {
-      "lowMidi": 60,
-      "highMidi": 72
-    }
+    "guitar": { "lowMidi": 40, "highMidi": 64 },
+    "piano": { "lowMidi": 60, "highMidi": 72 }
   },
   "isOctaveIgnored": true,
   "toleranceCents": 40

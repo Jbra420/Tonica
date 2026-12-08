@@ -1,0 +1,23 @@
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - lib/l10n/app_localizations*.dart
+    - "**/*.g.dart"
+    - android/**
+    - ios/**
+    - web/**
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+
+linter:
+  rules:
+    # This is an app, not a published package: doc comments are written
+    # where they explain something, not on every public member.
+    public_member_api_docs: false
+    # Dart 3.14 allows `const new(...)` instead of repeating the class name.
+    # We keep the class name: it is what Flutter's docs and most examples use.
+    unnecessary_type_name_in_constructor: false
