@@ -213,5 +213,28 @@
   "homeGreetingGoalDone": "¡Meta de hoy cumplida!",
   "homeGamesTitle": "Juegos",
   "homeToolsTitle": "Herramientas",
-  "homeEditProfile": "Cambiar instrumento o nivel"
+  "homeEditProfile": "Cambiar instrumento o nivel",
+  "homeSessionTitle": "Sesión de hoy",
+  "homeSessionSubtitle": "5 minutos: afinar, oído y técnica",
+  "homeSessionSubtitlePiano": "5 minutos: oído y técnica",
+  "sessionIntroTitle": "Tu sesión de hoy",
+  "sessionIntroBody": "Unos 5 minutos, paso a paso.",
+  "sessionBlockTune": "Afinar",
+  "sessionBlockEar": "Oído",
+  "sessionBlockTechnique": "Técnica",
+  "sessionTuneHint": "Unos 30 segundos",
+  "sessionStart": "¡Empezar!",
+  "sessionNext": "Siguiente",
+  "sessionTuneDone": "Ya afiné",
+  "sessionDoneTitle": "¡Sesión completa!",
+  "sessionDoneStreak": "{count, plural, =0{Empieza tu racha mañana} =1{Racha: 1 día} other{Racha: {count} días}}",
+  "@sessionDoneStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionTomorrow": "Mañana te espera otra sesión de 5 minutos.",
+  "sessionAgain": "Otra sesión"
 }

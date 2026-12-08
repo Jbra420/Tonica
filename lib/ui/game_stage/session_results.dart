@@ -13,8 +13,9 @@ class SessionResults extends StatelessWidget {
     required this.total,
     required this.xp,
     required this.bestStreak,
-    required this.onRepeat,
     required this.onExit,
+    this.onRepeat,
+    this.onNext,
     super.key,
   });
 
@@ -23,7 +24,12 @@ class SessionResults extends StatelessWidget {
   final int total;
   final int xp;
   final int bestStreak;
-  final VoidCallback onRepeat;
+
+  /// "Otra vez"; hidden when [onNext] is given.
+  final VoidCallback? onRepeat;
+
+  /// "Siguiente": the next step of the daily session (RF-09).
+  final VoidCallback? onNext;
   final VoidCallback onExit;
 
   @override
@@ -80,11 +86,18 @@ class SessionResults extends StatelessWidget {
                     style: text.bodyMedium,
                   ),
                   const SizedBox(height: 32),
-                  BouncyButton(
-                    label: l10n.resultsRepeat,
-                    icon: Icons.replay,
-                    onPressed: onRepeat,
-                  ),
+                  if (onNext case final onNext?)
+                    BouncyButton(
+                      label: l10n.sessionNext,
+                      icon: Icons.arrow_forward_rounded,
+                      onPressed: onNext,
+                    )
+                  else if (onRepeat case final onRepeat?)
+                    BouncyButton(
+                      label: l10n.resultsRepeat,
+                      icon: Icons.replay,
+                      onPressed: onRepeat,
+                    ),
                   const SizedBox(height: 14),
                   BouncyButton(
                     label: l10n.resultsExit,

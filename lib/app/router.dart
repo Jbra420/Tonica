@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tonica/core/models/instrument.dart';
 import 'package:tonica/core/models/profile.dart';
+import 'package:tonica/features/exercise/daily_session_screen.dart';
 import 'package:tonica/features/exercise/exercise_screen.dart';
 import 'package:tonica/features/home/home_screen.dart';
 import 'package:tonica/features/onboarding/onboarding_screen.dart';
@@ -14,6 +15,15 @@ abstract final class Routes {
   static const onboarding = '/onboarding';
   static const tuner = '/tuner';
   static const piano = '/piano';
+
+  /// `/session?instrument=guitar&level=beginner` (RF-09).
+  static String session({
+    required Instrument instrument,
+    required SkillLevel level,
+  }) => Uri(
+    path: '/session',
+    queryParameters: {'instrument': instrument.name, 'level': level.name},
+  ).toString();
 
   /// `/exercise/ear.note-catch?instrument=piano&level=beginner`
   static String exercise(
@@ -43,6 +53,12 @@ GoRouter buildRouter(ValueListenable<Profile?> profile) {
         builder: (context, state) => HomeScreen(
           onOpenTuner: () => context.push(Routes.tuner),
           onOpenPiano: () => context.push(Routes.piano),
+          onStartSession: (profile) => context.push(
+            Routes.session(
+              instrument: profile.instrument,
+              level: profile.level,
+            ),
+          ),
           onOpenExercise: (id, profile) => context.push(
             Routes.exercise(
               id,
@@ -68,18 +84,26 @@ GoRouter buildRouter(ValueListenable<Profile?> profile) {
         builder: (context, state) => const PianoScreen(),
       ),
       GoRoute(
+        path: '/session',
+        builder: (context, state) {
+          final query = state.uri.queryParameters;
+          return DailySessionScreen(
+            instrument: _instrument(query),
+            level: _level(query),
+            // Tuning comes from the tuner feature; composed here.
+            tuneStep: (onDone) => TunerScreen(onDone: onDone),
+            onExit: context.pop,
+          );
+        },
+      ),
+      GoRoute(
         path: '/exercise/:id',
         builder: (context, state) {
           final query = state.uri.queryParameters;
           return ExerciseScreen(
             exerciseId: state.pathParameters['id']!,
-            // `asNameMap()` turns an enum into {'guitar': Instrument.guitar…}.
-            instrument:
-                Instrument.values.asNameMap()[query['instrument']] ??
-                Instrument.piano,
-            level:
-                SkillLevel.values.asNameMap()[query['level']] ??
-                SkillLevel.beginner,
+            instrument: _instrument(query),
+            level: _level(query),
             onExit: context.pop,
           );
         },
@@ -87,3 +111,10 @@ GoRouter buildRouter(ValueListenable<Profile?> profile) {
     ],
   );
 }
+
+// `asNameMap()` turns an enum into {'guitar': Instrument.guitar…}.
+Instrument _instrument(Map<String, String> query) =>
+    Instrument.values.asNameMap()[query['instrument']] ?? Instrument.piano;
+
+SkillLevel _level(Map<String, String> query) =>
+    SkillLevel.values.asNameMap()[query['level']] ?? SkillLevel.beginner;
