@@ -23,6 +23,9 @@ class ProfileTable extends Table {
   IntColumn get createdAtMs => integer()();
   RealColumn get noiseFloorDb => real().nullable()();
 
+  /// Added in schema 2 (RF-11).
+  IntColumn get reminderMinutes => integer().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -68,7 +71,7 @@ class TonicaDatabase extends _$TonicaDatabase {
       );
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -80,6 +83,11 @@ class TonicaDatabase extends _$TonicaDatabase {
           'CREATE INDEX attempt_created_at ON attempt (created_at_ms)',
         ),
       );
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(profileTable, profileTable.reminderMinutes);
+      }
     },
   );
 }

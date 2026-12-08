@@ -236,5 +236,20 @@
     }
   },
   "sessionTomorrow": "Mañana te espera otra sesión de 5 minutos.",
-  "sessionAgain": "Otra sesión"
+  "sessionAgain": "Otra sesión",
+  "reminderTitle": "Recordatorio diario",
+  "reminderSwitch": "Recordarme cada día",
+  "reminderTime": "Hora del recordatorio",
+  "reminderDenied": "Para recibirlo, permite las notificaciones de Tónica en los ajustes del teléfono.",
+  "reminderNotificationTitle": "¿Unos minutos de música?",
+  "reminderNotificationBody": "Tono tiene lista tu sesión de 5 minutos.",
+  "homeReminderOff": "Activar recordatorio diario",
+  "homeReminderAt": "Recordatorio a las {time}",
+  "@homeReminderAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

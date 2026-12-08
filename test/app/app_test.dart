@@ -10,17 +10,42 @@ import 'package:tonica/data/attempt_repository.dart';
 import 'package:tonica/data/database.dart';
 import 'package:tonica/data/exercise_catalog.dart';
 import 'package:tonica/data/profile_repository.dart';
+import 'package:tonica/platform/daily_reminder.dart';
 import 'package:tonica/platform/mic_input.dart';
 import 'package:tonica/ui/inject.dart';
+
+/// Records what would be scheduled instead of calling the plugin.
+class _FakeReminder extends DailyReminder {
+  int? scheduledMinutes;
+
+  @override
+  bool get isSupported => true;
+
+  @override
+  Future<bool> requestPermission() async => true;
+
+  @override
+  Future<void> schedule({
+    required int minutesOfDay,
+    required String title,
+    required String body,
+    required String channelName,
+  }) async => scheduledMinutes = minutesOfDay;
+
+  @override
+  Future<void> cancel() async => scheduledMinutes = null;
+}
 
 void main() {
   late TonicaDatabase db;
   late ProfileRepository profiles;
+  late _FakeReminder reminder;
 
   setUp(() {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
     db = TonicaDatabase(NativeDatabase.memory());
     profiles = ProfileRepository(db);
+    reminder = _FakeReminder();
   });
   // The in-memory database is dropped with the test; closing it while a
   // drift stream query is pending in the fake test clock would hang.
@@ -43,7 +68,10 @@ void main() {
               value: profiles,
               child: Inject<AttemptRepository>(
                 value: AttemptRepository(db),
-                child: TonicaApp(profile: profiles.current),
+                child: Inject<DailyReminder>(
+                  value: reminder,
+                  child: TonicaApp(profile: profiles.current),
+                ),
               ),
             ),
           ),
@@ -105,6 +133,32 @@ void main() {
     expect(find.text('Nivel 1'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Afinador'), 200);
     expect(find.text('Afinador'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('the daily reminder is turned on from home (RF-11)', (
+    tester,
+  ) async {
+    await tester.runAsync(
+      () => profiles.save(
+        const Profile(
+          instrument: Instrument.piano,
+          level: SkillLevel.beginner,
+          createdAtMs: 0,
+        ),
+      ),
+    );
+    await pumpApp(tester);
+    await tapText(tester, 'Activar recordatorio diario');
+    expect(find.text('Recordarme cada día'), findsOneWidget);
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Recordarme cada día'));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(reminder.scheduledMinutes, 19 * 60);
+    expect(profiles.current.value?.reminderMinutes, 19 * 60);
+    expect(find.text('Hora del recordatorio'), findsOneWidget);
     await unmount(tester);
   });
 }
