@@ -78,7 +78,7 @@ El detector YIN vive en `core/audio` y recibe muestras (`List<double>`), no el m
 
 - Regla de tres: no abstraigas hasta ver el mismo código tres veces.
 - No agregues paquetes que el hito actual no necesita.
-- Sin backend, cuentas ni IA en la Fase 0.
+- Sin backend, cuentas ni IA en las Fases 0 y 1.
 - XP, nivel y racha se calculan; no se guardan.
 - Si dudas entre dos soluciones, elige la más simple y anota la alternativa en el PR.
 
@@ -102,6 +102,22 @@ El detector YIN vive en `core/audio` y recibe muestras (`List<double>`), no el m
 - RF-08: guardar intentos localmente, sin internet.
 
 Metas no funcionales: afinador ±5 cents; 95% de acierto en grabaciones limpias; menos de 100 ms entre tocar y ver la respuesta; todo funciona en modo avión; el audio nunca sale del dispositivo.
+
+## Requisitos de la Fase 1 — Hábito diario
+
+Se definen en detalle en el camino; este bloque se actualiza al cerrar cada hito.
+
+- RF-09: sesión diaria de 5 minutos que encadena ejercicios y repite los que fallaste.
+- RF-10: racha flexible (hasta 2 días de descanso por semana sin perderla); se calcula, no se guarda.
+- RF-11: recordatorio diario local, a la hora que elija la persona.
+- RF-12: "¿Mayor o menor?" (`chooseAnswer`).
+- RF-13: duelo de afinación.
+- RF-14: lecciones de 1 minuto.
+- RF-15: lectura rápida en pentagrama.
+- RF-16: reto de cambios de acordes (detección de acordes).
+- RF-17: escalas con metrónomo.
+
+Retención: sin analytics. La persona puede exportar un resumen anónimo con "Compartir mis datos". Versiones de prueba: web en GitHub Pages y APK en un Release, publicados desde `main`.
 
 ## Comandos
 
