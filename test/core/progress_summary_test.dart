@@ -65,29 +65,59 @@ void main() {
     expect(s.levelProgress, 0);
   });
 
-  test('day streak counts back from today or yesterday', () {
-    DateTime daysAgo(int d) => DateTime(now.year, now.month, now.day - d, 12);
-    expect(
-      summarizeProgress([
-        at(daysAgo(3)),
-        at(daysAgo(2)),
-        at(daysAgo(1)),
-      ], now).dayStreak,
-      3,
-    );
-    expect(
-      summarizeProgress([
-        at(daysAgo(2)),
-        at(daysAgo(1)),
-        at(daysAgo(0)),
-      ], now).dayStreak,
-      3,
-    );
-    // A whole day without practice resets it.
-    expect(
-      summarizeProgress([at(daysAgo(3)), at(daysAgo(2))], now).dayStreak,
-      0,
-    );
+  group('flexible day streak (RF-10)', () {
+    // 2026-12-07 is a Monday; 2026-12-11 is the Friday of that week.
+    final friday = DateTime(2026, 12, 11, 18);
+    Attempt on(int month, int day) => at(DateTime(2026, month, day, 12));
+    ProgressSummary streakOn(List<Attempt> attempts, DateTime now) =>
+        summarizeProgress(attempts, now);
+
+    test('counts consecutive days ending today or yesterday', () {
+      expect(streakOn([on(12, 8), on(12, 9), on(12, 10)], friday).dayStreak, 3);
+      expect(
+        streakOn([on(12, 9), on(12, 10), on(12, 11)], friday).dayStreak,
+        3,
+      );
+    });
+
+    test('up to two missed days a week keep the streak', () {
+      // Mon, Wed, Fri: Tue and Thu are rest days.
+      final s = streakOn([on(12, 7), on(12, 9), on(12, 11)], friday);
+      expect(s.dayStreak, 3);
+      expect(s.restDaysLeftThisWeek, 0);
+    });
+
+    test('a third missed day in the same week breaks it', () {
+      // Mon practiced; Tue, Wed, Thu missed.
+      expect(streakOn([on(12, 7)], friday).dayStreak, 0);
+      // Days after the break still form a new streak.
+      expect(streakOn([on(12, 7), on(12, 11)], friday).dayStreak, 1);
+    });
+
+    test('rest days are counted per week, Monday to Sunday', () {
+      // Missed Sat 5 and Sun 6 (last week) and Tue 8 (this week).
+      final s = streakOn([
+        on(12, 3),
+        on(12, 4),
+        on(12, 7),
+        on(12, 9),
+        on(12, 10),
+      ], friday);
+      expect(s.dayStreak, 5);
+      expect(s.restDaysLeftThisWeek, 1);
+    });
+
+    test('today does not count as missed before it ends', () {
+      final s = streakOn([on(12, 9), on(12, 10)], friday);
+      expect(s.dayStreak, 2);
+      expect(s.restDaysLeftThisWeek, restDaysPerWeek);
+    });
+
+    test('no practice: no streak and every rest day free', () {
+      final s = streakOn([], friday);
+      expect(s.dayStreak, 0);
+      expect(s.restDaysLeftThisWeek, restDaysPerWeek);
+    });
   });
 
   test('the daily goal fills up and caps at 1', () {
