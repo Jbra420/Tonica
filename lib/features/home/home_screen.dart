@@ -24,6 +24,7 @@ class HomeScreen extends StatefulWidget {
   const HomeScreen({
     required this.onOpenTuner,
     required this.onOpenPiano,
+    required this.onStartSession,
     required this.onOpenExercise,
     required this.onEditProfile,
     super.key,
@@ -31,6 +32,9 @@ class HomeScreen extends StatefulWidget {
 
   final VoidCallback onOpenTuner;
   final VoidCallback onOpenPiano;
+
+  /// The 5-minute daily session (RF-09).
+  final ValueChanged<Profile> onStartSession;
   final void Function(String exerciseId, Profile profile) onOpenExercise;
   final VoidCallback onEditProfile;
 
@@ -72,6 +76,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 8),
                   _TodayCard(summary: summary),
+                  const SizedBox(height: 16),
+                  _SessionCard(
+                    subtitle: profile.instrument == Instrument.guitar
+                        ? l10n.homeSessionSubtitle
+                        : l10n.homeSessionSubtitlePiano,
+                    onTap: () => widget.onStartSession(profile),
+                  ),
                   const SizedBox(height: 24),
                   Text(l10n.homeGamesTitle, style: _titleStyle(context)),
                   const SizedBox(height: 12),
@@ -363,6 +374,88 @@ class _GameCard extends StatelessWidget {
                   Icons.play_circle_fill_rounded,
                   color: TonicaColors.amber,
                   size: 36,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The main call to action: today's session, with a gentle pulse.
+class _SessionCard extends StatefulWidget {
+  const _SessionCard({required this.subtitle, required this.onTap});
+
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  State<_SessionCard> createState() => _SessionCardState();
+}
+
+class _SessionCardState extends State<_SessionCard>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return ScaleTransition(
+      scale: Tween<double>(
+        begin: 1,
+        end: 1.03,
+      ).animate(CurvedAnimation(parent: _pulse, curve: Curves.easeInOut)),
+      child: Material(
+        color: TonicaColors.amber,
+        borderRadius: BorderRadius.circular(24),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: widget.onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.wb_sunny_rounded,
+                  color: TonicaColors.night,
+                  size: 36,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.homeSessionTitle,
+                        style: text.titleLarge?.copyWith(
+                          color: TonicaColors.night,
+                        ),
+                      ),
+                      Text(
+                        widget.subtitle,
+                        style: text.bodyMedium?.copyWith(
+                          color: TonicaColors.night,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(
+                  Icons.play_circle_fill_rounded,
+                  color: TonicaColors.night,
+                  size: 40,
                 ),
               ],
             ),
