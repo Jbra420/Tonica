@@ -252,5 +252,9 @@
       }
     }
   },
-  "exerciseTrustMe": "La toqué bien"
+  "exerciseTrustMe": "La toqué bien",
+  "shareDataTitle": "Compartir mis datos",
+  "shareDataBody": "Ayúdanos a mejorar Tónica. Este resumen solo tiene números: días que practicaste (contados desde el primero, sin fechas), aciertos por juego e instrumento. Sin nombre, sin audio y sin nada que te identifique. Sale del teléfono solo si tú lo envías.",
+  "shareDataButton": "Compartir",
+  "shareDataSubject": "Mis datos de Tónica"
 }

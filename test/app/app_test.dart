@@ -161,4 +161,24 @@ void main() {
     expect(find.text('Hora del recordatorio'), findsOneWidget);
     await unmount(tester);
   });
+
+  testWidgets('"Compartir mis datos" shows the anonymous summary', (
+    tester,
+  ) async {
+    await tester.runAsync(
+      () => profiles.save(
+        const Profile(
+          instrument: Instrument.guitar,
+          level: SkillLevel.beginner,
+          createdAtMs: 0,
+        ),
+      ),
+    );
+    await pumpApp(tester);
+    await tester.scrollUntilVisible(find.text('Compartir mis datos'), 200);
+    await tapText(tester, 'Compartir mis datos');
+    expect(find.textContaining('tonica-usage-1'), findsOneWidget);
+    expect(find.text('Compartir'), findsOneWidget);
+    await unmount(tester);
+  });
 }

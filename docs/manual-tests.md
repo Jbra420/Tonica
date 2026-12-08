@@ -80,3 +80,9 @@ Lo que las pruebas automáticas no cubren. Hazlas en el Android real (y en el iP
 2. Tócalo: la pregunta pasa a verde, Tono se alegra, suma XP y la racha sigue como si hubieras acertado.
 3. Sal y vuelve al inicio: la XP incluye esa respuesta.
 4. Con piano (toque o MIDI) el botón no aparece: ahí no hay micrófono que se equivoque.
+
+## Fase 1 — Compartir mis datos (retención sin analytics)
+
+1. Al final del inicio, toca "Compartir mis datos": se abre una hoja que explica qué contiene y muestra el resumen (formato `tonica-usage-1`). Revisa que no haya nombre, fechas ni audio.
+2. "Compartir" abre el menú del teléfono (WhatsApp, correo…). Envíatelo a ti mismo.
+3. En el computador: guarda los archivos de los testers en una carpeta y ejecuta `python tools/usage_report.py carpeta/` para ver la retención del día 2 y del día 7.
