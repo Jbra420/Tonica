@@ -50,6 +50,9 @@ class AttemptTable extends Table {
   RealColumn get offsetCents => real().nullable()();
   TextColumn get correctOption => text().nullable()();
   TextColumn get chosenOption => text().nullable()();
+
+  /// Added in schema 3: "La toqué bien" (trust me).
+  BoolColumn get isTrusted => boolean().withDefault(const Constant(false))();
 }
 
 @DriftDatabase(tables: [ProfileTable, AttemptTable])
@@ -71,7 +74,7 @@ class TonicaDatabase extends _$TonicaDatabase {
       );
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -87,6 +90,9 @@ class TonicaDatabase extends _$TonicaDatabase {
     onUpgrade: (m, from, to) async {
       if (from < 2) {
         await m.addColumn(profileTable, profileTable.reminderMinutes);
+      }
+      if (from < 3) {
+        await m.addColumn(attemptTable, attemptTable.isTrusted);
       }
     },
   );

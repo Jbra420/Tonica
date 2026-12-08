@@ -251,5 +251,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "exerciseTrustMe": "La toqué bien"
 }

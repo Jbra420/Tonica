@@ -8,7 +8,27 @@ class AttemptRepository {
 
   final TonicaDatabase _db;
 
-  Future<int> add(Attempt a) => _db
+  /// Inserts [a]; a trusted attempt ("La toqué bien") instead updates the
+  /// answer it corrects, found by exercise and time.
+  Future<void> add(Attempt a) async {
+    if (a.isTrusted) {
+      await (_db.update(_db.attemptTable)..where(
+            (t) =>
+                t.exerciseId.equals(a.exerciseId) &
+                t.createdAtMs.equals(a.createdAtMs),
+          ))
+          .write(
+            const AttemptTableCompanion(
+              isCorrect: Value(true),
+              isTrusted: Value(true),
+            ),
+          );
+      return;
+    }
+    await _insert(a);
+  }
+
+  Future<int> _insert(Attempt a) => _db
       .into(_db.attemptTable)
       .insert(
         AttemptTableCompanion.insert(
@@ -48,5 +68,6 @@ class AttemptRepository {
     offsetCents: r.offsetCents,
     correctOption: r.correctOption,
     chosenOption: r.chosenOption,
+    isTrusted: r.isTrusted,
   );
 }

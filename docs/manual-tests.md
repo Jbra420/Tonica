@@ -73,3 +73,10 @@ Lo que las pruebas automáticas no cubren. Hazlas en el Android real (y en el iP
 5. Apágalo: no vuelve a llegar.
 6. En la web no aparece la opción.
 7. Actualizar desde v0.1.0 conserva el perfil y la racha (migración de la base de datos a la versión 2).
+
+## Fase 1 — "Confiar en mí" (Puerta 1)
+
+1. Guitarra, "Atrapa la nota": toca una nota equivocada a propósito. Aparece "La toqué bien" en lugar de "Escuchar otra vez" durante unos 3 segundos.
+2. Tócalo: la pregunta pasa a verde, Tono se alegra, suma XP y la racha sigue como si hubieras acertado.
+3. Sal y vuelve al inicio: la XP incluye esa respuesta.
+4. Con piano (toque o MIDI) el botón no aparece: ahí no hay micrófono que se equivoque.
