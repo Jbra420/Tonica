@@ -6,6 +6,10 @@ import 'package:tonica/core/progress/session_score.dart';
 /// XP a day should reach (about one 5-minute session).
 const dailyGoalXp = 100;
 
+/// Days per week (Monday to Sunday) you can skip without losing the
+/// streak (RF-10).
+const restDaysPerWeek = 2;
+
 /// Everything the home screen shows about progress, computed from the
 /// saved attempts every time (CLAUDE.md: XP, level and streak are never
 /// stored, so they can't drift out of sync with the history).
@@ -17,6 +21,7 @@ class ProgressSummary {
     required this.nextLevelXp,
     required this.todayXp,
     required this.dayStreak,
+    required this.restDaysLeftThisWeek,
     required this.todayAnswers,
     required this.todayCorrect,
   });
@@ -31,9 +36,14 @@ class ProgressSummary {
   final int nextLevelXp;
   final int todayXp;
 
-  /// Days in a row with practice, ending today or yesterday (a streak
-  /// isn't lost until a whole day passes without playing).
+  /// Days practiced in the current flexible streak (RF-10): up to
+  /// [restDaysPerWeek] days without practice per week (Monday to Sunday)
+  /// don't break it, a third one does. Rest days don't add to the count,
+  /// and today doesn't count as a rest day until it is over.
   final int dayStreak;
+
+  /// Rest days still free this week before the streak breaks.
+  final int restDaysLeftThisWeek;
   final int todayAnswers;
   final int todayCorrect;
 
@@ -87,12 +97,7 @@ ProgressSummary summarizeProgress(List<Attempt> attempts, DateTime now) {
     level++;
   }
 
-  var dayStreak = 0;
-  var day = practiceDays.contains(today) ? today : _previousDay(today);
-  while (practiceDays.contains(day)) {
-    dayStreak++;
-    day = _previousDay(day);
-  }
+  final dayStreak = _flexibleStreak(practiceDays, today);
 
   return ProgressSummary(
     totalXp: totalXp,
@@ -100,11 +105,45 @@ ProgressSummary summarizeProgress(List<Attempt> attempts, DateTime now) {
     levelStartXp: xpForLevel(level),
     nextLevelXp: xpForLevel(level + 1),
     todayXp: todayXp,
-    dayStreak: dayStreak,
+    dayStreak: dayStreak.days,
+    restDaysLeftThisWeek: dayStreak.restDaysLeft,
     todayAnswers: todayAnswers,
     todayCorrect: todayCorrect,
   );
 }
+
+/// Returns a record (Dart's lightweight tuple with named fields).
+/// Walks back from yesterday (today only counts once played) and stops at
+/// the first week with more than [restDaysPerWeek] missed days.
+({int days, int restDaysLeft}) _flexibleStreak(
+  Set<DateTime> practiceDays,
+  DateTime today,
+) {
+  if (practiceDays.isEmpty) return (days: 0, restDaysLeft: restDaysPerWeek);
+  final firstDay = practiceDays.reduce((a, b) => a.isBefore(b) ? a : b);
+  final missedByWeek = <DateTime, int>{};
+  var days = practiceDays.contains(today) ? 1 : 0;
+  for (
+    var day = _previousDay(today);
+    !day.isBefore(firstDay);
+    day = _previousDay(day)
+  ) {
+    if (practiceDays.contains(day)) {
+      days++;
+      continue;
+    }
+    final week = _weekStart(day);
+    final missed = (missedByWeek[week] ?? 0) + 1;
+    missedByWeek[week] = missed;
+    if (missed > restDaysPerWeek) break;
+  }
+  final missedThisWeek = missedByWeek[_weekStart(today)] ?? 0;
+  return (days: days, restDaysLeft: max(0, restDaysPerWeek - missedThisWeek));
+}
+
+/// Monday of [day]'s week (`DateTime.weekday` is 1 for Monday).
+DateTime _weekStart(DateTime day) =>
+    DateTime(day.year, day.month, day.day - (day.weekday - 1));
 
 /// Local calendar day. Built from y/m/d (not by subtracting 24 h) so
 /// daylight-saving changes never skip or repeat a day.

@@ -46,4 +46,11 @@ Lo que las pruebas automáticas no cubren. Hazlas en el Android real (y en el iP
 6. Cierra la app por completo y ábrela: sigue en el inicio con el mismo progreso; el afinador no vuelve a calibrar si ya lo hiciste.
 7. Modo avión: todo lo anterior funciona igual.
 8. Botón de ajustes (arriba a la derecha): cambia instrumento o nivel; el inicio muestra los juegos del nuevo instrumento y la caída de notas cambia de velocidad según el nivel.
-9. Al día siguiente juega otra vez: la racha pasa a "2 días". Si pasa un día entero sin jugar, vuelve a "Sin racha".
+9. Al día siguiente juega otra vez: la racha pasa a "2 días".
+
+## Fase 1 — Racha flexible (RF-10)
+
+1. Toca la llama del inicio: un globo dice cuántos días de descanso te quedan esta semana (2 al empezar la semana).
+2. Salta un día y juega al siguiente: la racha sigue (no cuenta el día de descanso) y el globo dice "Te queda 1 día de descanso".
+3. Saltar 3 días en la misma semana (de lunes a domingo) rompe la racha: vuelve a "Sin racha" o a los días jugados después.
+4. Para probarlo sin esperar días: cambia la fecha del teléfono (Ajustes → Fecha y hora, sin automático) y vuelve a abrir la app.
