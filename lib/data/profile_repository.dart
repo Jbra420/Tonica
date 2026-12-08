@@ -24,6 +24,7 @@ class ProfileRepository {
             level: row.level,
             createdAtMs: row.createdAtMs,
             noiseFloorDb: row.noiseFloorDb,
+            reminderMinutes: row.reminderMinutes,
           );
   }
 
@@ -37,6 +38,7 @@ class ProfileRepository {
             level: profile.level,
             createdAtMs: profile.createdAtMs,
             noiseFloorDb: Value(profile.noiseFloorDb),
+            reminderMinutes: Value(profile.reminderMinutes),
           ),
         );
     current.value = profile;

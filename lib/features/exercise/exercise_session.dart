@@ -41,8 +41,9 @@ class ExerciseSession extends StatefulWidget {
     required this.definition,
     required this.instrument,
     required this.level,
-    required this.onRepeat,
     required this.onExit,
+    this.onRepeat,
+    this.onNext,
     this.onAttempt,
     super.key,
   });
@@ -50,8 +51,12 @@ class ExerciseSession extends StatefulWidget {
   final ExerciseDefinition definition;
   final Instrument instrument;
   final SkillLevel level;
-  final VoidCallback onRepeat;
   final VoidCallback onExit;
+
+  /// One of these shows on the results: "Otra vez" or, inside the daily
+  /// session, "Siguiente".
+  final VoidCallback? onRepeat;
+  final VoidCallback? onNext;
 
   /// Each answered question, to be saved (RF-08).
   final ValueChanged<Attempt>? onAttempt;
@@ -277,6 +282,7 @@ class _ExerciseSessionState extends State<ExerciseSession>
         xp: _xp,
         bestStreak: state.bestStreak,
         onRepeat: widget.onRepeat,
+        onNext: widget.onNext,
         onExit: widget.onExit,
       );
     }

@@ -9,7 +9,9 @@ import 'package:tonica/core/progress/progress_summary.dart';
 import 'package:tonica/data/attempt_repository.dart';
 import 'package:tonica/data/exercise_catalog.dart';
 import 'package:tonica/data/profile_repository.dart';
+import 'package:tonica/features/home/reminder_sheet.dart';
 import 'package:tonica/l10n/app_localizations.dart';
+import 'package:tonica/platform/daily_reminder.dart';
 import 'package:tonica/ui/inject.dart';
 import 'package:tonica/ui/l10n_lookup.dart';
 import 'package:tonica/ui/mascot/mascot.dart';
@@ -24,6 +26,7 @@ class HomeScreen extends StatefulWidget {
   const HomeScreen({
     required this.onOpenTuner,
     required this.onOpenPiano,
+    required this.onStartSession,
     required this.onOpenExercise,
     required this.onEditProfile,
     super.key,
@@ -31,6 +34,9 @@ class HomeScreen extends StatefulWidget {
 
   final VoidCallback onOpenTuner;
   final VoidCallback onOpenPiano;
+
+  /// The 5-minute daily session (RF-09).
+  final ValueChanged<Profile> onStartSession;
   final void Function(String exerciseId, Profile profile) onOpenExercise;
   final VoidCallback onEditProfile;
 
@@ -72,6 +78,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 8),
                   _TodayCard(summary: summary),
+                  const SizedBox(height: 16),
+                  _SessionCard(
+                    subtitle: profile.instrument == Instrument.guitar
+                        ? l10n.homeSessionSubtitle
+                        : l10n.homeSessionSubtitlePiano,
+                    onTap: () => widget.onStartSession(profile),
+                  ),
+                  if (Inject.of<DailyReminder>(context).isSupported)
+                    _ReminderButton(minutes: profile.reminderMinutes),
                   const SizedBox(height: 24),
                   Text(l10n.homeGamesTitle, style: _titleStyle(context)),
                   const SizedBox(height: 12),
@@ -198,13 +213,25 @@ class _ProgressHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
-        Icon(
-          Icons.local_fire_department,
-          color: summary.dayStreak > 0
-              ? TonicaColors.amberDeep
-              : TonicaColors.textMuted,
+        // Tapping the streak shows how many rest days are left (RF-10).
+        Tooltip(
+          message: l10n.homeRestDaysLeft(summary.restDaysLeftThisWeek),
+          triggerMode: TooltipTriggerMode.tap,
+          child: Row(
+            children: [
+              Icon(
+                Icons.local_fire_department,
+                color: summary.dayStreak > 0
+                    ? TonicaColors.amberDeep
+                    : TonicaColors.textMuted,
+              ),
+              Text(
+                l10n.homeDayStreak(summary.dayStreak),
+                style: text.titleSmall,
+              ),
+            ],
+          ),
         ),
-        Text(l10n.homeDayStreak(summary.dayStreak), style: text.titleSmall),
         IconButton(
           tooltip: l10n.homeEditProfile,
           icon: const Icon(Icons.tune_rounded),
@@ -367,6 +394,133 @@ class _GameCard extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The main call to action: today's session, with a gentle pulse.
+class _SessionCard extends StatefulWidget {
+  const _SessionCard({required this.subtitle, required this.onTap});
+
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  State<_SessionCard> createState() => _SessionCardState();
+}
+
+class _SessionCardState extends State<_SessionCard>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return ScaleTransition(
+      scale: Tween<double>(
+        begin: 1,
+        end: 1.03,
+      ).animate(CurvedAnimation(parent: _pulse, curve: Curves.easeInOut)),
+      child: Material(
+        color: TonicaColors.amber,
+        borderRadius: BorderRadius.circular(24),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: widget.onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.wb_sunny_rounded,
+                  color: TonicaColors.night,
+                  size: 36,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.homeSessionTitle,
+                        style: text.titleLarge?.copyWith(
+                          color: TonicaColors.night,
+                        ),
+                      ),
+                      Text(
+                        widget.subtitle,
+                        style: text.bodyMedium?.copyWith(
+                          color: TonicaColors.night,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(
+                  Icons.play_circle_fill_rounded,
+                  color: TonicaColors.night,
+                  size: 40,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Activar recordatorio diario" / "Recordatorio a las 19:00" (RF-11).
+class _ReminderButton extends StatelessWidget {
+  const _ReminderButton({required this.minutes});
+
+  final int? minutes;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final label = switch (minutes) {
+      null => l10n.homeReminderOff,
+      final m => l10n.homeReminderAt(
+        TimeOfDay(hour: m ~/ 60, minute: m % 60).format(context),
+      ),
+    };
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: () => showReminderSheet(context).ignore(),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              minutes == null
+                  ? Icons.notifications_none_rounded
+                  : Icons.notifications_active_rounded,
+              color: TonicaColors.amber,
+            ),
+            const SizedBox(width: 8),
+            // Wraps instead of overflowing on narrow phones.
+            Flexible(
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.titleSmall
+                    ?.copyWith(color: TonicaColors.amber),
+              ),
+            ),
+          ],
         ),
       ),
     );

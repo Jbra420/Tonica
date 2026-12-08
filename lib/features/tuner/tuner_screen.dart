@@ -16,7 +16,10 @@ import 'package:tonica/ui/widgets/tonica_scaffold.dart';
 
 /// Chromatic tuner with a string guide (RF-03).
 class TunerScreen extends StatefulWidget {
-  const TunerScreen({super.key});
+  const TunerScreen({this.onDone, super.key});
+
+  /// Inside the daily session (RF-09): shows "Ya afiné" to move on.
+  final VoidCallback? onDone;
 
   @override
   State<TunerScreen> createState() => _TunerScreenState();
@@ -91,6 +94,10 @@ class _TunerScreenState extends State<TunerScreen> {
     final step = _setupStep;
     return TonicaScaffold(
       title: l10n.tunerTitle,
+      actions: [
+        if (widget.onDone case final onDone?)
+          TextButton(onPressed: onDone, child: Text(l10n.sessionTuneDone)),
+      ],
       body: step != null
           ? Center(
               child: SingleChildScrollView(

@@ -46,4 +46,30 @@ Lo que las pruebas automáticas no cubren. Hazlas en el Android real (y en el iP
 6. Cierra la app por completo y ábrela: sigue en el inicio con el mismo progreso; el afinador no vuelve a calibrar si ya lo hiciste.
 7. Modo avión: todo lo anterior funciona igual.
 8. Botón de ajustes (arriba a la derecha): cambia instrumento o nivel; el inicio muestra los juegos del nuevo instrumento y la caída de notas cambia de velocidad según el nivel.
-9. Al día siguiente juega otra vez: la racha pasa a "2 días". Si pasa un día entero sin jugar, vuelve a "Sin racha".
+9. Al día siguiente juega otra vez: la racha pasa a "2 días".
+
+## Fase 1 — Racha flexible (RF-10)
+
+1. Toca la llama del inicio: un globo dice cuántos días de descanso te quedan esta semana (2 al empezar la semana).
+2. Salta un día y juega al siguiente: la racha sigue (no cuenta el día de descanso) y el globo dice "Te queda 1 día de descanso".
+3. Saltar 3 días en la misma semana (de lunes a domingo) rompe la racha: vuelve a "Sin racha" o a los días jugados después.
+4. Para probarlo sin esperar días: cambia la fecha del teléfono (Ajustes → Fecha y hora, sin automático) y vuelve a abrir la app.
+
+## Fase 1 — Sesión diaria (RF-09)
+
+1. En el inicio, la tarjeta amarilla "Sesión de hoy" late suave. Tócala: Tono presenta los pasos (guitarra: Afinar, Oído, Técnica; piano: Oído, Técnica).
+2. "¡Empezar!": guitarra abre el afinador con "Ya afiné" arriba a la derecha; tócalo para seguir.
+3. Cada juego tiene 6 preguntas y termina con "Siguiente"; el paso siguiente entra deslizándose.
+4. Cierre: "¡Sesión completa!", aciertos, XP y racha. "Otra sesión" arma otra; "Salir" vuelve al inicio con la XP sumada.
+5. Falla a propósito en un juego y abre otra sesión: ese juego debe aparecer en su bloque si hay más de uno (hoy hay uno por bloque).
+6. Sal a mitad de la sesión con la X: lo respondido queda guardado.
+
+## Fase 1 — Recordatorio diario (RF-11)
+
+1. En el inicio, debajo de "Sesión de hoy", toca "Activar recordatorio diario". Activa el interruptor: Android 13+ e iOS piden permiso de notificaciones.
+2. Con el permiso, queda a las 19:00 y el inicio muestra "Recordatorio a las 19:00". Cambia la hora a 2–3 minutos en el futuro y cierra la app por completo: la notificación "¿Unos minutos de música?" llega (puede tardar unos minutos: no usa alarma exacta).
+3. Reinicia el teléfono: el recordatorio sigue programado.
+4. Niega el permiso: aparece el mensaje para activarlo en los ajustes y el interruptor sigue apagado.
+5. Apágalo: no vuelve a llegar.
+6. En la web no aparece la opción.
+7. Actualizar desde v0.1.0 conserva el perfil y la racha (migración de la base de datos a la versión 2).

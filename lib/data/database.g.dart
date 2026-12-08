@@ -58,6 +58,17 @@ class $ProfileTableTable extends ProfileTable
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _reminderMinutesMeta = const VerificationMeta(
+    'reminderMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> reminderMinutes = GeneratedColumn<int>(
+    'reminder_minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -65,6 +76,7 @@ class $ProfileTableTable extends ProfileTable
     level,
     createdAtMs,
     noiseFloorDb,
+    reminderMinutes,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -101,6 +113,15 @@ class $ProfileTableTable extends ProfileTable
         ),
       );
     }
+    if (data.containsKey('reminder_minutes')) {
+      context.handle(
+        _reminderMinutesMeta,
+        reminderMinutes.isAcceptableOrUnknown(
+          data['reminder_minutes']!,
+          _reminderMinutesMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -134,6 +155,10 @@ class $ProfileTableTable extends ProfileTable
         DriftSqlType.double,
         data['${effectivePrefix}noise_floor_db'],
       ),
+      reminderMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reminder_minutes'],
+      ),
     );
   }
 
@@ -154,12 +179,16 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
   final SkillLevel level;
   final int createdAtMs;
   final double? noiseFloorDb;
+
+  /// Added in schema 2 (RF-11).
+  final int? reminderMinutes;
   const ProfileRow({
     required this.id,
     required this.instrument,
     required this.level,
     required this.createdAtMs,
     this.noiseFloorDb,
+    this.reminderMinutes,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -179,6 +208,9 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
     if (!nullToAbsent || noiseFloorDb != null) {
       map['noise_floor_db'] = Variable<double>(noiseFloorDb);
     }
+    if (!nullToAbsent || reminderMinutes != null) {
+      map['reminder_minutes'] = Variable<int>(reminderMinutes);
+    }
     return map;
   }
 
@@ -191,6 +223,9 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
       noiseFloorDb: noiseFloorDb == null && nullToAbsent
           ? const Value.absent()
           : Value(noiseFloorDb),
+      reminderMinutes: reminderMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reminderMinutes),
     );
   }
 
@@ -209,6 +244,7 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
       ),
       createdAtMs: serializer.fromJson<int>(json['createdAtMs']),
       noiseFloorDb: serializer.fromJson<double?>(json['noiseFloorDb']),
+      reminderMinutes: serializer.fromJson<int?>(json['reminderMinutes']),
     );
   }
   @override
@@ -224,6 +260,7 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
       ),
       'createdAtMs': serializer.toJson<int>(createdAtMs),
       'noiseFloorDb': serializer.toJson<double?>(noiseFloorDb),
+      'reminderMinutes': serializer.toJson<int?>(reminderMinutes),
     };
   }
 
@@ -233,12 +270,16 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
     SkillLevel? level,
     int? createdAtMs,
     Value<double?> noiseFloorDb = const Value.absent(),
+    Value<int?> reminderMinutes = const Value.absent(),
   }) => ProfileRow(
     id: id ?? this.id,
     instrument: instrument ?? this.instrument,
     level: level ?? this.level,
     createdAtMs: createdAtMs ?? this.createdAtMs,
     noiseFloorDb: noiseFloorDb.present ? noiseFloorDb.value : this.noiseFloorDb,
+    reminderMinutes: reminderMinutes.present
+        ? reminderMinutes.value
+        : this.reminderMinutes,
   );
   ProfileRow copyWithCompanion(ProfileTableCompanion data) {
     return ProfileRow(
@@ -253,6 +294,9 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
       noiseFloorDb: data.noiseFloorDb.present
           ? data.noiseFloorDb.value
           : this.noiseFloorDb,
+      reminderMinutes: data.reminderMinutes.present
+          ? data.reminderMinutes.value
+          : this.reminderMinutes,
     );
   }
 
@@ -263,14 +307,21 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
           ..write('instrument: $instrument, ')
           ..write('level: $level, ')
           ..write('createdAtMs: $createdAtMs, ')
-          ..write('noiseFloorDb: $noiseFloorDb')
+          ..write('noiseFloorDb: $noiseFloorDb, ')
+          ..write('reminderMinutes: $reminderMinutes')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, instrument, level, createdAtMs, noiseFloorDb);
+  int get hashCode => Object.hash(
+    id,
+    instrument,
+    level,
+    createdAtMs,
+    noiseFloorDb,
+    reminderMinutes,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -279,7 +330,8 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
           other.instrument == this.instrument &&
           other.level == this.level &&
           other.createdAtMs == this.createdAtMs &&
-          other.noiseFloorDb == this.noiseFloorDb);
+          other.noiseFloorDb == this.noiseFloorDb &&
+          other.reminderMinutes == this.reminderMinutes);
 }
 
 class ProfileTableCompanion extends UpdateCompanion<ProfileRow> {
@@ -288,12 +340,14 @@ class ProfileTableCompanion extends UpdateCompanion<ProfileRow> {
   final Value<SkillLevel> level;
   final Value<int> createdAtMs;
   final Value<double?> noiseFloorDb;
+  final Value<int?> reminderMinutes;
   const ProfileTableCompanion({
     this.id = const Value.absent(),
     this.instrument = const Value.absent(),
     this.level = const Value.absent(),
     this.createdAtMs = const Value.absent(),
     this.noiseFloorDb = const Value.absent(),
+    this.reminderMinutes = const Value.absent(),
   });
   ProfileTableCompanion.insert({
     this.id = const Value.absent(),
@@ -301,6 +355,7 @@ class ProfileTableCompanion extends UpdateCompanion<ProfileRow> {
     required SkillLevel level,
     required int createdAtMs,
     this.noiseFloorDb = const Value.absent(),
+    this.reminderMinutes = const Value.absent(),
   }) : instrument = Value(instrument),
        level = Value(level),
        createdAtMs = Value(createdAtMs);
@@ -310,6 +365,7 @@ class ProfileTableCompanion extends UpdateCompanion<ProfileRow> {
     Expression<String>? level,
     Expression<int>? createdAtMs,
     Expression<double>? noiseFloorDb,
+    Expression<int>? reminderMinutes,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -317,6 +373,7 @@ class ProfileTableCompanion extends UpdateCompanion<ProfileRow> {
       if (level != null) 'level': level,
       if (createdAtMs != null) 'created_at_ms': createdAtMs,
       if (noiseFloorDb != null) 'noise_floor_db': noiseFloorDb,
+      if (reminderMinutes != null) 'reminder_minutes': reminderMinutes,
     });
   }
 
@@ -326,6 +383,7 @@ class ProfileTableCompanion extends UpdateCompanion<ProfileRow> {
     Value<SkillLevel>? level,
     Value<int>? createdAtMs,
     Value<double?>? noiseFloorDb,
+    Value<int?>? reminderMinutes,
   }) {
     return ProfileTableCompanion(
       id: id ?? this.id,
@@ -333,6 +391,7 @@ class ProfileTableCompanion extends UpdateCompanion<ProfileRow> {
       level: level ?? this.level,
       createdAtMs: createdAtMs ?? this.createdAtMs,
       noiseFloorDb: noiseFloorDb ?? this.noiseFloorDb,
+      reminderMinutes: reminderMinutes ?? this.reminderMinutes,
     );
   }
 
@@ -358,6 +417,9 @@ class ProfileTableCompanion extends UpdateCompanion<ProfileRow> {
     if (noiseFloorDb.present) {
       map['noise_floor_db'] = Variable<double>(noiseFloorDb.value);
     }
+    if (reminderMinutes.present) {
+      map['reminder_minutes'] = Variable<int>(reminderMinutes.value);
+    }
     return map;
   }
 
@@ -368,7 +430,8 @@ class ProfileTableCompanion extends UpdateCompanion<ProfileRow> {
           ..write('instrument: $instrument, ')
           ..write('level: $level, ')
           ..write('createdAtMs: $createdAtMs, ')
-          ..write('noiseFloorDb: $noiseFloorDb')
+          ..write('noiseFloorDb: $noiseFloorDb, ')
+          ..write('reminderMinutes: $reminderMinutes')
           ..write(')'))
         .toString();
   }
@@ -1203,6 +1266,7 @@ typedef $$ProfileTableTableCreateCompanionBuilder =
       required SkillLevel level,
       required int createdAtMs,
       Value<double?> noiseFloorDb,
+      Value<int?> reminderMinutes,
     });
 typedef $$ProfileTableTableUpdateCompanionBuilder =
     ProfileTableCompanion Function({
@@ -1211,6 +1275,7 @@ typedef $$ProfileTableTableUpdateCompanionBuilder =
       Value<SkillLevel> level,
       Value<int> createdAtMs,
       Value<double?> noiseFloorDb,
+      Value<int?> reminderMinutes,
     });
 
 class $$ProfileTableTableFilterComposer
@@ -1248,6 +1313,11 @@ class $$ProfileTableTableFilterComposer
     column: $table.noiseFloorDb,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<int> get reminderMinutes => $composableBuilder(
+    column: $table.reminderMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$ProfileTableTableOrderingComposer
@@ -1283,6 +1353,11 @@ class $$ProfileTableTableOrderingComposer
     column: $table.noiseFloorDb,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get reminderMinutes => $composableBuilder(
+    column: $table.reminderMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ProfileTableTableAnnotationComposer
@@ -1313,6 +1388,11 @@ class $$ProfileTableTableAnnotationComposer
 
   GeneratedColumn<double> get noiseFloorDb => $composableBuilder(
     column: $table.noiseFloorDb,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get reminderMinutes => $composableBuilder(
+    column: $table.reminderMinutes,
     builder: (column) => column,
   );
 }
@@ -1353,12 +1433,14 @@ class $$ProfileTableTableTableManager
                 Value<SkillLevel> level = const Value.absent(),
                 Value<int> createdAtMs = const Value.absent(),
                 Value<double?> noiseFloorDb = const Value.absent(),
+                Value<int?> reminderMinutes = const Value.absent(),
               }) => ProfileTableCompanion(
                 id: id,
                 instrument: instrument,
                 level: level,
                 createdAtMs: createdAtMs,
                 noiseFloorDb: noiseFloorDb,
+                reminderMinutes: reminderMinutes,
               ),
           createCompanionCallback:
               ({
@@ -1367,12 +1449,14 @@ class $$ProfileTableTableTableManager
                 required SkillLevel level,
                 required int createdAtMs,
                 Value<double?> noiseFloorDb = const Value.absent(),
+                Value<int?> reminderMinutes = const Value.absent(),
               }) => ProfileTableCompanion.insert(
                 id: id,
                 instrument: instrument,
                 level: level,
                 createdAtMs: createdAtMs,
                 noiseFloorDb: noiseFloorDb,
+                reminderMinutes: reminderMinutes,
               ),
           withReferenceMapper: (p0) => p0
               .map(

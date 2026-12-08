@@ -122,6 +122,19 @@ class ExerciseDefinition {
     }
   }
 
+  /// The same exercise with fewer (or more) questions; the daily session
+  /// uses it to fit several games into 5 minutes (RF-09).
+  ExerciseDefinition withQuestionCount(int count) => ExerciseDefinition(
+    id: id,
+    version: version,
+    titleKey: titleKey,
+    titleKeyByInstrument: titleKeyByInstrument,
+    instructionsKey: instructionsKey,
+    instruments: instruments,
+    questionCount: count,
+    params: params,
+  );
+
   Map<String, Object?> toJson() => {
     'id': id,
     'version': version,
