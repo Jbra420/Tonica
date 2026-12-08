@@ -1,0 +1,209 @@
+{
+  "@@locale": "es",
+  "appTitle": "Tónica",
+  "exerciseNoteCatchTitle": "Atrapa la nota",
+  "exerciseFindKeyTitle": "Encuentra la tecla",
+  "exerciseNoteCatchInstructions": "Escucha la nota y tócala en tu instrumento.",
+  "exercisePitchDirectionTitle": "¿Sube o baja?",
+  "exercisePitchDirectionInstructions": "Escucha dos notas. ¿La segunda sube o baja?",
+  "exerciseOptionUp": "Sube",
+  "exerciseOptionDown": "Baja",
+  "homeTunerButton": "Afinador",
+  "tunerTitle": "Afinador",
+  "micIntroTitle": "Vamos a escucharte",
+  "micIntroBody": "Tónica usa el micrófono para oír tu instrumento. El audio nunca sale de tu teléfono.",
+  "micIntroButton": "Activar micrófono",
+  "micDeniedTitle": "No puedo oírte",
+  "micDeniedBody": "Sin micrófono no sé qué tocas. Actívalo en los ajustes del teléfono y vuelve a intentarlo.",
+  "micFailedBody": "El micrófono no respondió. ¿Lo está usando otra app?",
+  "micRetryButton": "Intentar de nuevo",
+  "micCalibratingTitle": "Silencio un momento…",
+  "micCalibratingBody": "Estoy midiendo el ruido de la sala para no confundirlo con tu instrumento.",
+  "tunerPlayPrompt": "Toca una cuerda",
+  "tunerInTune": "¡Afinada!",
+  "tunerTooLow": "Sube un poco",
+  "tunerTooHigh": "Baja un poco",
+  "tunerCents": "{cents} cents",
+  "@tunerCents": {
+    "placeholders": {
+      "cents": {
+        "type": "String"
+      }
+    }
+  },
+  "tunerStringLabel": "Cuerda {number}",
+  "@tunerStringLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "debugLatency": "latencia {lastMs} ms · p95 {p95Ms} ms",
+  "@debugLatency": {
+    "placeholders": {
+      "lastMs": {
+        "type": "String"
+      },
+      "p95Ms": {
+        "type": "String"
+      }
+    }
+  },
+  "homePianoButton": "Teclado",
+  "pianoTitle": "Teclado",
+  "pianoPrompt": "Toca las teclas o conecta tu teclado MIDI",
+  "midiConnectButton": "Conectar MIDI",
+  "midiConnected": "{name} conectado",
+  "@midiConnected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "midiSheetTitle": "Teclados MIDI",
+  "midiSheetEmpty": "Conecta tu teclado por USB o busca uno por Bluetooth.",
+  "midiScanBluetooth": "Buscar por Bluetooth",
+  "midiBluetoothOff": "Activa el Bluetooth y permite el acceso para buscar teclados.",
+  "midiDisconnect": "Desconectar",
+  "midiConnectFailed": "No se pudo conectar. Prueba de nuevo.",
+  "noteSourceMic": "micrófono",
+  "noteSourceMidi": "MIDI",
+  "noteSourceTouch": "pantalla",
+  "pianoLastNote": "Última nota: {note} desde {source}",
+  "@pianoLastNote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "gameStreak": "{count} seguidas",
+  "@gameStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gameXp": "+{xp} XP",
+  "@gameXp": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsTitle3": "¡Increíble!",
+  "resultsTitle2": "¡Muy bien!",
+  "resultsTitle1": "¡Buen intento!",
+  "resultsTitle0": "Sigue practicando",
+  "resultsScore": "{correct} de {total} correctas",
+  "@resultsScore": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsXp": "+{xp} XP",
+  "@resultsXp": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsBestStreak": "Mejor racha: {count}",
+  "@resultsBestStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsRepeat": "Otra vez",
+  "resultsExit": "Salir",
+  "exerciseListen": "Escucha…",
+  "exercisePlayIt": "¡Tócala antes de que caiga!",
+  "exerciseReplay": "Escuchar otra vez",
+  "exerciseAnswerWas": "Era {note}",
+  "@exerciseAnswerWas": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseTimeUp": "¡Se acabó el tiempo!",
+  "exerciseNotFound": "No encontramos este juego.",
+  "onboardingWelcomeTitle": "¡Hola! Soy Tono",
+  "onboardingWelcomeBody": "Te acompañaré a aprender música con juegos de 5 minutos al día.",
+  "onboardingStart": "Empezar",
+  "onboardingInstrumentTitle": "¿Qué vas a tocar?",
+  "instrumentGuitar": "Guitarra",
+  "instrumentPiano": "Piano",
+  "onboardingLevelTitle": "¿Cuánto sabes ya?",
+  "levelBeginner": "Empiezo de cero",
+  "levelBeginnerBody": "Nunca he tocado o recién empiezo.",
+  "levelIntermediate": "Sé algo",
+  "levelIntermediateBody": "Conozco algunas notas.",
+  "levelAdvanced": "Toco bastante",
+  "levelAdvancedBody": "Quiero retos rápidos.",
+  "onboardingContinue": "Continuar",
+  "onboardingSkipMic": "Ahora no",
+  "onboardingDoneTitle": "¡Todo listo!",
+  "onboardingDoneBody": "Cada día te espera una meta pequeña. ¡Vamos a jugar!",
+  "onboardingDoneButton": "¡A jugar!",
+  "homeLevel": "Nivel {level}",
+  "@homeLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "homeXpProgress": "{xp} / {nextXp} XP",
+  "@homeXpProgress": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      },
+      "nextXp": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDayStreak": "{count, plural, =0{Sin racha} =1{1 día} other{{count} días}}",
+  "@homeDayStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDailyGoal": "{xp} de {goal} XP hoy",
+  "@homeDailyGoal": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "homeGreetingFresh": "¿Jugamos un rato?",
+  "homeGreetingKeepGoing": "¡Vas muy bien! Un poco más.",
+  "homeGreetingGoalDone": "¡Meta de hoy cumplida!",
+  "homeGamesTitle": "Juegos",
+  "homeToolsTitle": "Herramientas",
+  "homeEditProfile": "Cambiar instrumento o nivel"
+}

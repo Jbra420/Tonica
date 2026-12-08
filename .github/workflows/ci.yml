@@ -1,20 +1,147 @@
 name: CI
 
+# Branch flow: feature-<activity> -> feature -> develop -> main.
+#
+# Each step up the flow runs everything the previous one ran, plus more:
+#
+# | Check                      | PR -> feature | PR -> develop | PR -> main |
+# |----------------------------|:-------------:|:-------------:|:----------:|
+# | App (lint, typecheck, ...) |       x       |       x       |     x      |
+# | Python tools (...)         |       x       |       x       |     x      |
+# | Build web (offline)        |               |       x       |     x      |
+# | Build Android (APK)        |               |       x       |     x      |
+# | Build iOS (no signing)     |               |               |     x      |
+#
+# Pushes to feature, develop and main (after a merge) run the same set as
+# a PR into that branch. A skipped job counts as passed for the ruleset.
 on:
   push:
-    branches: [main]
+    branches: [main, develop, feature]
   pull_request:
+    branches: [main, develop, feature]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.50.2
 
 jobs:
-  check:
+  app:
+    # Required check in the ruleset: keep the name.
+    name: App (lint, typecheck, tests)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: subosito/flutter-action@v2
         with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test -- --ci
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - name: Generated code is up to date (drift)
+        run: |
+          dart run build_runner build --delete-conflicting-outputs
+          git diff --exit-code -- lib/
+      - run: dart format --output=none --set-exit-if-changed $(git ls-files '*.dart')
+      - run: flutter analyze --fatal-infos --fatal-warnings
+      # Unit, widget, architecture (layer imports) and content (JSON) tests.
+      # Coverage goes to reports/: a coverage/ folder in the root would
+      # shadow Python's coverage module.
+      - run: flutter test --coverage --coverage-path reports/lcov.info
+      - name: Detector output for the Python benchmark
+        uses: actions/upload-artifact@v4
+        with:
+          name: detector-output
+          path: fixtures/audio/*.detected.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: reports/lcov.info
+
+  tools:
+    # Required check in the ruleset: keep the name.
+    name: Python tools (pytest + detection benchmark)
+    runs-on: ubuntu-latest
+    # The benchmark reads the detector output written by `flutter test`.
+    needs: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: detector-output
+          path: fixtures/audio
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+      - run: pip install -r tools/requirements.txt
+      - run: python -m pytest tools/
+      - run: python tools/evaluate_detection.py
+
+  web:
+    name: Build web (offline)
+    needs: app
+    if: contains(fromJSON('["develop", "main"]'), github.base_ref || github.ref_name)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      # No CDN: the app must work offline (CanvasKit is bundled).
+      - run: flutter build web --release --no-web-resources-cdn
+      - name: The database files for the web are bundled
+        run: test -f build/web/sqlite3.wasm && test -f build/web/drift_worker.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tonica-web
+          path: build/web
+
+  android:
+    name: Build Android (APK)
+    needs: app
+    if: contains(fromJSON('["develop", "main"]'), github.base_ref || github.ref_name)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      # Signed with the debug key until there is a release key: good for
+      # installing on a test phone, not for the Play Store.
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tonica-android-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+  ios:
+    name: Build iOS (no signing)
+    needs: app
+    if: (github.base_ref || github.ref_name) == 'main'
+    # macOS minutes cost more: only on the way to a release.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign

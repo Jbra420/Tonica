@@ -1,0 +1,13 @@
+{
+  "id": "ear.pitch-direction",
+  "version": 1,
+  "kind": "chooseAnswer",
+  "titleKey": "exercisePitchDirectionTitle",
+  "instructionsKey": "exercisePitchDirectionInstructions",
+  "instruments": ["guitar", "piano"],
+  "questionCount": 10,
+  "questionType": "pitchDirection",
+  "range": { "lowMidi": 55, "highMidi": 79 },
+  "minIntervalSemitones": 2,
+  "maxIntervalSemitones": 7
+}

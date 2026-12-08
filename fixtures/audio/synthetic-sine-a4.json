@@ -1,0 +1,6 @@
+{
+  "description": "Pure sine at A4 (440 Hz).",
+  "expectedMidi": 69,
+  "expectedOffsetCents": 0,
+  "isSynthetic": true
+}

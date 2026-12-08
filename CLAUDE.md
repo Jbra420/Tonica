@@ -2,78 +2,93 @@
 
 Tónica es una app gratuita para aprender música con guitarra y piano: sesiones diarias de 5 minutos, juegos de oído y técnica que escuchan al instrumento real, y práctica de canciones propias. Funciona sin internet y sin servidor propio.
 
+Soy Juan, el desarrollador. Manejo Python y TypeScript y estoy aprendiendo Dart. Cuando uses algo propio de Dart o Flutter que no sea obvio, explícalo en una línea en el PR o en un comentario.
+
 ## Stack (no cambiar sin un ADR)
 
-- React Native + Expo (SDK actual), TypeScript en modo `strict`, navegación con `expo-router`.
-- Requiere **development build** (no Expo Go), porque `react-native-audio-api` trae código nativo.
-- Audio: `react-native-audio-api` (micrófono y síntesis). Detección de una nota: `pitchy`. Teoría musical: `tonal`.
-- MIDI: librería por decidir en el hito de MIDI; investigar opciones actuales antes de elegir.
-- Gráficos de instrumentos y juegos: `react-native-svg` al inicio; `react-native-skia` solo si el rendimiento lo exige.
-- Datos locales: `expo-sqlite`. Validación y tipos: `zod`.
-- Pruebas: Jest con `jest-expo`. Lint: ESLint + Prettier.
-- Herramientas fuera de la app: Python 3.11+ en `tools/` (`numpy`, `librosa`, `jsonschema`, `pytest`).
+- Flutter estable y Dart con null safety. Plataformas: Android, iOS y web.
+- Navegación: `go_router`. Textos: localización oficial (`gen-l10n`, archivo `lib/l10n/app_es.arb`).
+- Micrófono: `record` (flujo PCM). Detección de una nota: algoritmo YIN propio en Dart puro.
+- MIDI: `flutter_midi_command` (USB y Bluetooth).
+- Sonido de notas: un paquete de audio de baja latencia, a elegir en el hito de audio. Propón opciones antes de instalar.
+- Dibujo de instrumentos: `CustomPainter`. Flame solo cuando un juego lo justifique (ver "Decisiones diferidas").
+- Datos locales: `drift` (SQLite; también funciona en web).
+- Calidad: `flutter_lints` o `very_good_analysis`, `dart format`, `flutter test`.
+- Herramientas fuera de la app: Python 3.11+ en `tools/` (`numpy`, `librosa`, `pytest`).
 
-Antes de usar una librería, revisa su documentación actual (versión, API, compatibilidad con Expo). No escribas su API de memoria.
+Antes de usar un paquete, revisa en pub.dev su versión actual, su API y las plataformas que soporta. No escribas su API de memoria.
 
 ## Arquitectura
 
-Capas. Cada una importa solo de las de abajo:
+Todo depende del núcleo, y el núcleo no depende de nada.
 
 ```
-app/          pantallas y navegación; solo compone piezas de features/
-features/     una carpeta por función visible; no se importan entre sí
-instruments/  vistas reutilizables: fretboard, piano-keyboard, staff
-ui/           componentes genéricos y tema
-core/         TypeScript sin React; con pruebas
-data/         expo-sqlite: esquema, migraciones, repositorios
+lib/app/          arranque, rutas, tema; solo compone piezas de features/
+lib/features/     una carpeta por función visible; no se importan entre sí
+lib/instruments/  fretboard, piano_keyboard, staff (CustomPainter) + TouchInput
+lib/ui/           widgets genéricos y tema
+lib/data/         drift: tablas, migraciones, repositorios
+lib/platform/     MicInput, MidiInput, síntesis: únicos que usan plugins de audio
+lib/core/         Dart puro: models, music, audio (NoteBus, YIN), exercises, progress
 ```
 
-Prohibido: `core` → `features`/`app`/`ui`; `features/x` → `features/y`; `app` → `data` directo. Configura `import/no-restricted-paths` en ESLint para hacer cumplir esta regla.
+Reglas de importación:
+- `core/` no importa `package:flutter`, plugins ni otra carpeta de `lib/`.
+- `features/x` no importa `features/y`.
+- `app/` no importa `data/` directo.
+- `instruments/`, `ui/`, `data/` y `platform/` pueden importar `core/`.
+
+Crea `test/architecture_test.dart` para que revise los `import` de cada carpeta y falle si se rompe alguna regla.
 
 ### Las tres piezas que evitan duplicar código
 
-1. **`NoteEvent`**: toda entrada de notas (micrófono, MIDI, pantalla) se convierte en este tipo y se publica en `core/audio/note-bus.ts`. Los juegos solo escuchan el bus y nunca saben de qué fuente viene la nota.
+1. **`NoteEvent`**: toda entrada de notas (micrófono, MIDI, pantalla) se convierte en este tipo y se publica en `core/audio/note_bus.dart`, un `Stream` broadcast. Los juegos solo escuchan el bus y nunca saben de qué fuente viene la nota.
 
-```ts
-type NoteSource = 'mic' | 'midi' | 'touch';
-type NoteEvent = {
-  midi: number;        // 0–127
-  offsetCents: number; // 0 en midi y touch
-  confidence: number;  // 0–1
-  velocity?: number;
-  source: NoteSource;
-  timestampMs: number;
-};
+```dart
+enum NoteSource { mic, midi, touch }
+
+class NoteEvent {
+  const NoteEvent({required this.midi, required this.offsetCents, required this.confidence,
+      required this.source, required this.timestampMs, this.velocity});
+  final int midi;           // 0–127
+  final double offsetCents; // 0 en midi y touch
+  final double confidence;  // 0–1
+  final int? velocity;
+  final NoteSource source;
+  final int timestampMs;
+}
 ```
 
-2. **Ejercicios como datos.** Cada juego es un JSON en `content/exercises/` que valida contra `ExerciseDefinitionSchema`. Un solo `exercise-runner` los ejecuta y una función pura, `evaluateAttempt()`, decide si el intento es correcto. Tipos (`kind`): `play-note`, `choose-answer`, `play-sequence`, `play-chord`. No agregues un `kind` nuevo si uno existente sirve.
+2. **Ejercicios como datos.** Cada juego es un JSON en `content/exercises/` que se lee con `ExerciseDefinition.fromJson`. Un solo `ExerciseRunner` los ejecuta y una función pura, `evaluateAttempt()`, decide si el intento es correcto. Tipos (`ExerciseKind`): `playNote`, `chooseAnswer`, `playSequence`, `playChord`. No agregues un tipo nuevo si uno existente sirve.
 
-3. **Un esquema por formato.** Los esquemas zod de `core/schemas/` son la única definición de cada tipo. Los tipos se obtienen con `z.infer`, y un script exporta JSON Schema a `content/schema/` para que Python valide.
+3. **Un modelo por formato.** Cada formato tiene un solo modelo en `core/models/`, con `fromJson`/`toJson` escritos a mano. `test/content/content_test.dart` carga todos los JSON de `content/` con esos modelos. Las herramientas en Python no definen el formato: después de generar contenido, ejecutan esa prueba.
 
-## Estructura de carpetas
+El detector YIN vive en `core/audio` y recibe muestras (`List<double>`), no el micrófono. Así se prueba con los `.wav` de `fixtures/audio/` sin celular.
 
-```
-app/  src/core/{music,audio,exercises,progress,schemas}  src/features/  src/instruments/
-src/ui/  src/data/  src/i18n/es.json  content/  fixtures/audio/  tools/  workers/  docs/adr/
-```
+## Nomenclatura (Effective Dart)
 
-## Nomenclatura
-
-- Código, archivos, tablas y commits en **inglés**. Textos de la interfaz en **español**, siempre en `src/i18n/es.json` (nunca escritos directo en un componente).
-- Archivos y carpetas en kebab-case. Componentes en PascalCase. Hooks con `useX`. Funciones con camelCase y un verbo al inicio. Tipos en PascalCase, sin prefijo `I`. Constantes en UPPER_SNAKE_CASE. Booleanos con `is`/`has`/`can`.
+- Código, archivos, tablas y commits en **inglés**. Textos de la interfaz en **español**, solo en `app_es.arb`.
+- Archivos y carpetas en snake_case. Clases, enums y widgets en UpperCamelCase. Funciones, variables y constantes en lowerCamelCase (en Dart las constantes no van en MAYÚSCULAS). Miembros privados con `_`. Booleanos con `is`/`has`/`can`.
 - Valores con unidad llevan la unidad en el nombre: `latencyMs`, `offsetCents`, `frequencyHz`, `bpm`.
-- Una nota siempre es `midi: number`. El nombre ("C4"/"Do4") solo se calcula al mostrarla.
-- IDs de ejercicios: `categoria.nombre-kebab` (`ear.note-catch`). Claves i18n: `pantalla.elemento`. Tablas SQLite en snake_case singular.
-- Python sigue PEP 8. Ramas: `feat/…`, `fix/…`. Commits: Conventional Commits con el ID del requisito: `feat(tuner): RF-03 string guide`.
+- Una nota siempre es `int midi`. El nombre ("C4"/"Do4") solo se calcula al mostrarla.
+- IDs de ejercicios: `categoria.nombre-kebab` (`ear.note-catch`). Claves ARB en lowerCamelCase: `tunerTitle`. Tablas en snake_case singular.
+- Python sigue PEP 8. Ramas: `main` (versiones), `develop` y `feature` (integración); cada actividad en `feature-<actividad>` con PR hacia `feature`, y al cerrar un hito PR de `feature` hacia `develop`. Commits: Conventional Commits con el ID del requisito: `feat(tuner): RF-03 string guide`.
 
 ## Reglas contra la sobreingeniería
 
 - Regla de tres: no abstraigas hasta ver el mismo código tres veces.
-- No agregues dependencias que el hito actual no necesita. En particular, no instales Zustand, Redux, Drizzle, React Query, i18n frameworks, Basic Pitch ni librerías de animación antes de su fase.
-- Sin backend, cuentas ni IA en la Fase 0.
-- Sin clases, salvo donde haga falta mantener estado de audio. Prefiere funciones y módulos.
+- No agregues paquetes que el hito actual no necesita.
+- Sin backend, cuentas ni IA en las Fases 0 y 1.
 - XP, nivel y racha se calculan; no se guardan.
 - Si dudas entre dos soluciones, elige la más simple y anota la alternativa en el PR.
+
+### Decisiones diferidas (no instalar antes de su señal)
+
+- **Riverpod**: cuando dos features compartan estado. Antes: `ValueNotifier` + `InheritedWidget`.
+- **Flame**: cuando un juego necesite bucle de juego o colisiones. Antes: `AnimationController` + `CustomPainter`.
+- **`freezed` / `json_serializable`**: con más de 8 modelos.
+- **Basic Pitch (TFLite)**: al empezar RF-16.
+- **Rust (`flutter_rust_bridge`)**: solo si YIN en Dart no cumple la precisión o la latencia.
 
 ## Requisitos de la Fase 0
 
@@ -82,37 +97,39 @@ src/ui/  src/data/  src/i18n/es.json  content/  fixtures/audio/  tools/  workers
 - RF-03: afinador cromático (nota, cents, guía por cuerda).
 - RF-04: teclado MIDI por USB/Bluetooth.
 - RF-05: teclado de piano en pantalla.
-- RF-06: "Atrapa la nota" / "Encuentra la tecla" (mismo ejercicio `play-note`).
-- RF-07: "¿Sube o baja?" (`choose-answer`).
+- RF-06: "Atrapa la nota" / "Encuentra la tecla" (mismo ejercicio `playNote`).
+- RF-07: "¿Sube o baja?" (`chooseAnswer`).
 - RF-08: guardar intentos localmente, sin internet.
 
 Metas no funcionales: afinador ±5 cents; 95% de acierto en grabaciones limpias; menos de 100 ms entre tocar y ver la respuesta; todo funciona en modo avión; el audio nunca sale del dispositivo.
 
+## Requisitos de la Fase 1 — Hábito diario
+
+Se definen en detalle en el camino; este bloque se actualiza al cerrar cada hito.
+
+- RF-09: sesión diaria de 5 minutos que encadena ejercicios y repite los que fallaste.
+- RF-10: racha flexible (hasta 2 días de descanso por semana sin perderla); se calcula, no se guarda.
+- RF-11: recordatorio diario local, a la hora que elija la persona.
+- RF-12: "¿Mayor o menor?" (`chooseAnswer`).
+- RF-13: duelo de afinación.
+- RF-14: lecciones de 1 minuto.
+- RF-15: lectura rápida en pentagrama.
+- RF-16: reto de cambios de acordes (detección de acordes).
+- RF-17: escalas con metrónomo.
+
+Retención: sin analytics. La persona puede exportar un resumen anónimo con "Compartir mis datos". Versiones de prueba: web en GitHub Pages y APK en un Release, publicados desde `main`.
+
 ## Comandos
 
-Mantén actualizados en `package.json` y aquí: `npm run lint`, `npm run typecheck`, `npm test`, `npm run schemas:export`, `python -m pytest tools/`.
-
-| Comando | Qué hace |
-|---|---|
-| `npm run lint` | ESLint (incluye las reglas de capas) y `prettier --check` |
-| `npm run format` | Formatea todo con Prettier |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm test` | Jest con `jest-expo` |
-| `npm run web` | Servidor de desarrollo en el navegador |
-| `npm run android` / `npm run ios` | Compila e instala el development build (`expo run:*`) |
-| `npm start` | Servidor de desarrollo para un development build ya instalado |
-| `npm run schemas:export` | (Hito 2) Exporta JSON Schema a `content/schema/` |
-| `python -m pytest tools/` | (Hito 3) Pruebas de las herramientas Python |
-
-Notas: el proyecto usa Expo SDK 58; `app/` está en la raíz (no en `src/app`). Las reglas de capas tienen una prueba en `src/architecture.test.ts`.
+`dart format .` · `flutter analyze` · `flutter test` · `dart run build_runner build` (drift) · `python -m pytest tools/`
 
 ## Definición de terminado
 
 Un cambio está terminado solo si:
 - cumple el RF que cita;
 - la lógica de `core/` tiene pruebas;
-- lint, typecheck y pruebas pasan;
-- los textos están en `es.json`;
+- `flutter analyze` no muestra advertencias y las pruebas pasan;
+- los textos están en `app_es.arb`;
 - no duplica algo de `core/`, `instruments/` o `ui/`;
 - dejaste anotado qué debe probarse a mano en un Android real.
 
@@ -121,4 +138,4 @@ Un cambio está terminado solo si:
 - Antes de cada hito, presenta un plan corto (archivos que vas a crear o tocar) y espera mi aprobación.
 - Trabaja en pasos pequeños; haz un commit por cada paso que pase las verificaciones.
 - Al terminar un hito, detente y resume: qué se hizo, cómo probarlo en el celular y qué quedó pendiente.
-- Si un requisito es ambiguo o una librería no funciona como se esperaba, pregunta en vez de inventar.
+- Si un requisito es ambiguo o un paquete no funciona como se esperaba, pregunta en vez de inventar.
