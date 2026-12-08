@@ -63,3 +63,13 @@ Lo que las pruebas automáticas no cubren. Hazlas en el Android real (y en el iP
 4. Cierre: "¡Sesión completa!", aciertos, XP y racha. "Otra sesión" arma otra; "Salir" vuelve al inicio con la XP sumada.
 5. Falla a propósito en un juego y abre otra sesión: ese juego debe aparecer en su bloque si hay más de uno (hoy hay uno por bloque).
 6. Sal a mitad de la sesión con la X: lo respondido queda guardado.
+
+## Fase 1 — Recordatorio diario (RF-11)
+
+1. En el inicio, debajo de "Sesión de hoy", toca "Activar recordatorio diario". Activa el interruptor: Android 13+ e iOS piden permiso de notificaciones.
+2. Con el permiso, queda a las 19:00 y el inicio muestra "Recordatorio a las 19:00". Cambia la hora a 2–3 minutos en el futuro y cierra la app por completo: la notificación "¿Unos minutos de música?" llega (puede tardar unos minutos: no usa alarma exacta).
+3. Reinicia el teléfono: el recordatorio sigue programado.
+4. Niega el permiso: aparece el mensaje para activarlo en los ajustes y el interruptor sigue apagado.
+5. Apágalo: no vuelve a llegar.
+6. En la web no aparece la opción.
+7. Actualizar desde v0.1.0 conserva el perfil y la racha (migración de la base de datos a la versión 2).

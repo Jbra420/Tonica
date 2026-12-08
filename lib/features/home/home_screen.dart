@@ -9,7 +9,9 @@ import 'package:tonica/core/progress/progress_summary.dart';
 import 'package:tonica/data/attempt_repository.dart';
 import 'package:tonica/data/exercise_catalog.dart';
 import 'package:tonica/data/profile_repository.dart';
+import 'package:tonica/features/home/reminder_sheet.dart';
 import 'package:tonica/l10n/app_localizations.dart';
+import 'package:tonica/platform/daily_reminder.dart';
 import 'package:tonica/ui/inject.dart';
 import 'package:tonica/ui/l10n_lookup.dart';
 import 'package:tonica/ui/mascot/mascot.dart';
@@ -83,6 +85,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         : l10n.homeSessionSubtitlePiano,
                     onTap: () => widget.onStartSession(profile),
                   ),
+                  if (Inject.of<DailyReminder>(context).isSupported)
+                    _ReminderButton(minutes: profile.reminderMinutes),
                   const SizedBox(height: 24),
                   Text(l10n.homeGamesTitle, style: _titleStyle(context)),
                   const SizedBox(height: 12),
@@ -472,6 +476,51 @@ class _SessionCardState extends State<_SessionCard>
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Activar recordatorio diario" / "Recordatorio a las 19:00" (RF-11).
+class _ReminderButton extends StatelessWidget {
+  const _ReminderButton({required this.minutes});
+
+  final int? minutes;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final label = switch (minutes) {
+      null => l10n.homeReminderOff,
+      final m => l10n.homeReminderAt(
+        TimeOfDay(hour: m ~/ 60, minute: m % 60).format(context),
+      ),
+    };
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: () => showReminderSheet(context).ignore(),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              minutes == null
+                  ? Icons.notifications_none_rounded
+                  : Icons.notifications_active_rounded,
+              color: TonicaColors.amber,
+            ),
+            const SizedBox(width: 8),
+            // Wraps instead of overflowing on narrow phones.
+            Flexible(
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.titleSmall
+                    ?.copyWith(color: TonicaColors.amber),
+              ),
+            ),
+          ],
         ),
       ),
     );

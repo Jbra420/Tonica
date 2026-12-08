@@ -63,6 +63,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         noiseFloorDb: _mic.isCalibrated
             ? _mic.noiseFloorDb
             : _existing?.noiseFloorDb,
+        reminderMinutes: _existing?.reminderMinutes,
       ),
     );
     widget.onDone();

@@ -38,6 +38,43 @@ void main() {
     expect(again.current.value, isNotNull);
   });
 
+  test('profile: the reminder time is saved and can be turned off', () async {
+    final repo = ProfileRepository(db);
+    const profile = Profile(
+      instrument: Instrument.piano,
+      level: SkillLevel.beginner,
+      createdAtMs: 1000,
+      noiseFloorDb: -50,
+    );
+    await repo.save(profile.withReminder(19 * 60));
+    expect((await ProfileRepository(db).load())?.reminderMinutes, 1140);
+
+    await repo.save(repo.current.value!.withReminder(null));
+    final loaded = await ProfileRepository(db).load();
+    expect(loaded?.reminderMinutes, isNull);
+    expect(loaded?.noiseFloorDb, -50);
+  });
+
+  test('schema 1 databases gain the reminder column', () async {
+    final old = NativeDatabase.memory(
+      setup: (raw) => raw
+        ..execute(
+          'CREATE TABLE profile (id INTEGER NOT NULL PRIMARY KEY, '
+          'instrument TEXT NOT NULL, level TEXT NOT NULL, '
+          'created_at_ms INTEGER NOT NULL, noise_floor_db REAL)',
+        )
+        ..execute(
+          "INSERT INTO profile VALUES (1, 'guitar', 'beginner', 5, NULL)",
+        )
+        ..execute('PRAGMA user_version = 1'),
+    );
+    final upgraded = TonicaDatabase(old);
+    addTearDown(upgraded.close);
+    final loaded = await ProfileRepository(upgraded).load();
+    expect(loaded?.instrument, Instrument.guitar);
+    expect(loaded?.reminderMinutes, isNull);
+  });
+
   test('attempts are saved with every field and watched in order', () async {
     final repo = AttemptRepository(db);
     const a = Attempt(
