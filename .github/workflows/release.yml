@@ -1,0 +1,92 @@
+name: Release
+
+# Every merge into main publishes the app for testers:
+# - the web app on GitHub Pages (https://jbra420.github.io/Tonica/);
+# - the Android APK in a GitHub Release named after pubspec's version
+#   (v0.1.0, …). Bump `version:` in pubspec.yaml to publish a new release;
+#   an existing tag is never overwritten.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: 3.50.2
+
+jobs:
+  web:
+    name: Publish web (GitHub Pages)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      # Pages serves the repo under /Tonica/, so the app's base path is that.
+      - run: flutter build web --release --no-web-resources-cdn --base-href /Tonica/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  android:
+    name: Publish Android APK (GitHub Release)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        # pubspec "version: 0.1.0+1" -> tag v0.1.0
+        run: |
+          echo "tag=v$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')" >> "$GITHUB_OUTPUT"
+      - id: exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${{ steps.version.outputs.tag }}" >/dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-java@v4
+        if: steps.exists.outputs.skip == 'false'
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - uses: subosito/flutter-action@v2
+        if: steps.exists.outputs.skip == 'false'
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - if: steps.exists.outputs.skip == 'false'
+        run: |
+          flutter pub get
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk "tonica-${{ steps.version.outputs.tag }}.apk"
+      - if: steps.exists.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.version.outputs.tag }}" "tonica-${{ steps.version.outputs.tag }}.apk" \
+            --target "${{ github.sha }}" --prerelease \
+            --title "Tónica ${{ steps.version.outputs.tag }} (prueba)" \
+            --notes "Versión de prueba. Android: descarga el APK e instálalo (firmado con clave de prueba). Web: https://jbra420.github.io/Tonica/"
