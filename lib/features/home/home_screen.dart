@@ -198,13 +198,25 @@ class _ProgressHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
-        Icon(
-          Icons.local_fire_department,
-          color: summary.dayStreak > 0
-              ? TonicaColors.amberDeep
-              : TonicaColors.textMuted,
+        // Tapping the streak shows how many rest days are left (RF-10).
+        Tooltip(
+          message: l10n.homeRestDaysLeft(summary.restDaysLeftThisWeek),
+          triggerMode: TooltipTriggerMode.tap,
+          child: Row(
+            children: [
+              Icon(
+                Icons.local_fire_department,
+                color: summary.dayStreak > 0
+                    ? TonicaColors.amberDeep
+                    : TonicaColors.textMuted,
+              ),
+              Text(
+                l10n.homeDayStreak(summary.dayStreak),
+                style: text.titleSmall,
+              ),
+            ],
+          ),
         ),
-        Text(l10n.homeDayStreak(summary.dayStreak), style: text.titleSmall),
         IconButton(
           tooltip: l10n.homeEditProfile,
           icon: const Icon(Icons.tune_rounded),
