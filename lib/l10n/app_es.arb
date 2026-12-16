@@ -47,6 +47,10 @@
       }
     }
   },
+  "exerciseStaffSprintTitle": "Lectura rápida",
+  "exerciseStaffSprintInstructions": "Una nota avanza por el pentagrama: tócala antes de que llegue a la clave.",
+  "exerciseStaffPlayIt": "¡Tócala antes de que llegue!",
+  "exerciseGetReady": "¡Atento!",
   "homeTunerButton": "Afinador",
   "tunerTitle": "Afinador",
   "micIntroTitle": "Vamos a escucharte",

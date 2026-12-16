@@ -17,6 +17,7 @@ import 'package:tonica/features/exercise/falling_note.dart';
 import 'package:tonica/features/exercise/hold_ring.dart';
 import 'package:tonica/instruments/fretboard/fretboard_view.dart';
 import 'package:tonica/instruments/piano_keyboard/piano_keyboard_view.dart';
+import 'package:tonica/instruments/staff/staff_view.dart';
 import 'package:tonica/instruments/touch_input.dart';
 import 'package:tonica/l10n/app_localizations.dart';
 import 'package:tonica/platform/mic_input.dart';
@@ -96,6 +97,11 @@ class _ExerciseSessionState extends State<ExerciseSession>
   /// "Duelo de afinación" (RF-13): hold the note instead of hitting it.
   int? get _holdMs => switch (widget.definition.params) {
     PlayNoteParams(:final holdMs) => holdMs,
+    _ => null,
+  };
+
+  MidiRange? get _pianoRange => switch (widget.definition.params) {
+    PlayNoteParams(:final noteRanges) => noteRanges[Instrument.piano],
     _ => null,
   };
 
@@ -191,7 +197,8 @@ class _ExerciseSessionState extends State<ExerciseSession>
       };
 
   bool get _hasSound => switch (widget.definition.params) {
-    PlayNoteParams(:final stimulus) => stimulus != Stimulus.visual,
+    PlayNoteParams(:final stimulus) =>
+      stimulus == Stimulus.sound || stimulus == Stimulus.soundAndVisual,
     _ => true,
   };
 
@@ -413,7 +420,10 @@ class _ExerciseSessionState extends State<ExerciseSession>
         : null;
     final text = Theme.of(context).textTheme;
     final hint = switch (state.phase) {
+      ExercisePhase.presenting when !_hasSound => l10n.exerciseGetReady,
       ExercisePhase.presenting => l10n.exerciseListen,
+      ExercisePhase.answering when params.stimulus == Stimulus.staff =>
+        l10n.exerciseStaffPlayIt,
       ExercisePhase.answering => l10n.exercisePlayIt,
       _ when attempt == null || attempt.isCorrect => ' ',
       _ when attempt.receivedMidi == null => l10n.exerciseTimeUp,
@@ -424,14 +434,16 @@ class _ExerciseSessionState extends State<ExerciseSession>
         Expanded(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 360),
-            child: FallingNote(
-              // A new key per question restarts the pop-in animation.
-              key: ValueKey(state.questionIndex),
-              fall: _fall,
-              label: label,
-              color: noteColor(target),
-              isVisible: state.phase != ExercisePhase.feedback,
-            ),
+            child: params.stimulus == Stimulus.staff
+                ? _staff(state, target)
+                : FallingNote(
+                    // A new key per question restarts the pop-in animation.
+                    key: ValueKey(state.questionIndex),
+                    fall: _fall,
+                    label: label,
+                    color: noteColor(target),
+                    isVisible: state.phase != ExercisePhase.feedback,
+                  ),
           ),
         ),
         const SizedBox(height: 8),
@@ -450,14 +462,45 @@ class _ExerciseSessionState extends State<ExerciseSession>
               _runner.trustLastAnswer();
             },
           )
-        else
+        else if (_hasSound)
           _ReplayButton(
             label: l10n.exerciseReplay,
-            onPressed: _hasSound && state.phase == ExercisePhase.answering
-                ? _replay
-                : null,
+            onPressed: state.phase == ExercisePhase.answering ? _replay : null,
           ),
       ],
+    );
+  }
+
+  /// "Lectura rápida" (RF-15): the note slides toward the clef while
+  /// [_fall] runs; after the answer it stays, green or red.
+  Widget _staff(ExerciseState state, int target) {
+    final attempt = state.phase == ExercisePhase.feedback
+        ? state.lastAttempt
+        : null;
+    // A solid card, so the floating notes of the background never look
+    // like notes on the staff.
+    return Center(
+      child: Container(
+        height: 200,
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        decoration: BoxDecoration(
+          color: TonicaColors.surface,
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: AnimatedBuilder(
+          animation: _fall,
+          builder: (context, _) => StaffView(
+            midi: target,
+            noteX: 1 - _fall.value,
+            noteColor: switch (attempt?.isCorrect) {
+              true => TonicaColors.correct,
+              false => TonicaColors.wrong,
+              null => TonicaColors.amber,
+            },
+            isNoteVisible: state.phase != ExercisePhase.presenting,
+          ),
+        ),
+      ),
     );
   }
 
@@ -613,7 +656,8 @@ class _ExerciseSessionState extends State<ExerciseSession>
       height: 190,
       child: PianoKeyboardView(
         lowMidi: 60,
-        highMidi: 76,
+        // Reading reaches up to G5 (RF-15).
+        highMidi: max(76, _pianoRange?.highMidi ?? 76),
         onNoteDown: _onKey,
         highlights: {
           if (received != null && !attempt!.isCorrect)

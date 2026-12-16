@@ -110,3 +110,11 @@ Lo que las pruebas automáticas no cubren. Hazlas en el Android real (y en el iP
 4. Si no la sostienes, a los 10 s termina la ronda con "Aguantaste X s". "Tu mejor" muestra el récord de la partida.
 5. En nivel avanzado el margen es de ±5 cents en vez de ±10.
 6. Actualizar desde la versión anterior conserva todo (migración de la base de datos a la versión 4).
+
+## Fase 1 — Lectura rápida (RF-15)
+
+1. Con piano, abre "Lectura rápida". Aparece un pentagrama con clave de sol y una nota que avanza de derecha a izquierda.
+2. Toca esa tecla (en pantalla o con el teclado MIDI) antes de que llegue a la clave: la nota se pone verde.
+3. Con una tecla equivocada, o si llega a la clave, la nota se pone roja, suena la correcta y abajo dice "Era Sol4". En el teclado se marca la tecla correcta.
+4. Salen solo teclas blancas de Do4 a Sol5. Do4 lleva una línea adicional debajo.
+5. Los adornos del fondo no se confunden con notas: el pentagrama tiene su propio fondo.

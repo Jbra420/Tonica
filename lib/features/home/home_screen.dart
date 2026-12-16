@@ -125,12 +125,16 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ChooseAnswerParams() => Icons.swap_vert_rounded,
                                 PlayNoteParams(isHold: true) =>
                                   Icons.graphic_eq_rounded,
+                                PlayNoteParams(stimulus: Stimulus.staff) =>
+                                  Icons.queue_music_rounded,
                                 _ => Icons.music_note_rounded,
                               },
                               color: switch (exercise.params) {
                                 ChooseAnswerParams() => TonicaColors.listening,
                                 PlayNoteParams(isHold: true) =>
                                   TonicaColors.correct,
+                                PlayNoteParams(stimulus: Stimulus.staff) =>
+                                  TonicaColors.amber,
                                 _ => TonicaColors.blush,
                               },
                               onTap: () =>
