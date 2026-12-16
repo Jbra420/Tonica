@@ -1,0 +1,16 @@
+{
+  "id": "read.staff-sprint",
+  "version": 1,
+  "kind": "playNote",
+  "titleKey": "exerciseStaffSprintTitle",
+  "instructionsKey": "exerciseStaffSprintInstructions",
+  "instruments": ["piano"],
+  "questionCount": 10,
+  "stimulus": "staff",
+  "noteRanges": {
+    "piano": { "lowMidi": 60, "highMidi": 79 }
+  },
+  "isOctaveIgnored": false,
+  "toleranceCents": 0,
+  "isNaturalOnly": true
+}

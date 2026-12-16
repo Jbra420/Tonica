@@ -7,6 +7,7 @@ import 'package:tonica/core/exercises/question.dart';
 import 'package:tonica/core/models/exercise_definition.dart';
 import 'package:tonica/core/models/instrument.dart';
 import 'package:tonica/core/models/note_event.dart';
+import 'package:tonica/core/music/piano.dart';
 
 const noteCatch = ExerciseDefinition(
   id: 'ear.note-catch',
@@ -129,6 +130,30 @@ void main() {
       }
       final answers = questions.map((q) => q.correctOption).toSet();
       expect(answers, {'major', 'minor'});
+    });
+
+    test('reading uses only white keys when asked', () {
+      const reading = ExerciseDefinition(
+        id: 'read.staff-sprint',
+        titleKey: 't',
+        instructionsKey: 'i',
+        instruments: [Instrument.piano],
+        questionCount: 40,
+        params: PlayNoteParams(
+          stimulus: Stimulus.staff,
+          noteRanges: {Instrument.piano: MidiRange(60, 79)},
+          isOctaveIgnored: false,
+          toleranceCents: 0,
+          isNaturalOnly: true,
+        ),
+      );
+      final targets = generateQuestions(
+        reading,
+        Instrument.piano,
+        Random(1),
+      ).cast<PlayNoteQuestion>().map((q) => q.targetMidi);
+      expect(targets.where(isBlackKey), isEmpty);
+      expect(targets.toSet().length, greaterThan(8));
     });
 
     test('later-phase kinds are not generated yet', () {

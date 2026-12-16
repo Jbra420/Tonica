@@ -5,7 +5,14 @@ import 'package:tonica/core/models/json_reader.dart';
 enum ExerciseKind { playNote, chooseAnswer, playSequence, playChord }
 
 /// How a target note is presented.
-enum Stimulus { sound, visual, soundAndVisual }
+enum Stimulus {
+  sound,
+  visual,
+  soundAndVisual,
+
+  /// The note is drawn on a treble-clef staff, silent (RF-15).
+  staff,
+}
 
 /// The kind of question a `chooseAnswer` exercise asks.
 enum ChooseAnswerQuestionType {
@@ -185,6 +192,7 @@ sealed class ExerciseParams {
         isOctaveIgnored: r.boolean('isOctaveIgnored'),
         toleranceCents: _readTolerance(r),
         holdMs: _readHold(r),
+        isNaturalOnly: r.has('isNaturalOnly') && r.boolean('isNaturalOnly'),
       ),
       ExerciseKind.chooseAnswer => ChooseAnswerParams._fromJson(r),
       ExerciseKind.playSequence => PlaySequenceParams(
@@ -243,6 +251,7 @@ final class PlayNoteParams extends ExerciseParams {
     required this.isOctaveIgnored,
     required this.toleranceCents,
     this.holdMs,
+    this.isNaturalOnly = false,
   });
 
   final Stimulus stimulus;
@@ -259,6 +268,9 @@ final class PlayNoteParams extends ExerciseParams {
 
   bool get isHold => holdMs != null;
 
+  /// Only white keys (no sharps): first steps in reading (RF-15).
+  final bool isNaturalOnly;
+
   @override
   ExerciseKind get kind => ExerciseKind.playNote;
 
@@ -269,6 +281,7 @@ final class PlayNoteParams extends ExerciseParams {
     'isOctaveIgnored': isOctaveIgnored,
     'toleranceCents': toleranceCents,
     'holdMs': ?holdMs,
+    if (isNaturalOnly) 'isNaturalOnly': true,
   };
 }
 

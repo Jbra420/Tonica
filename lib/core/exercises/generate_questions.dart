@@ -5,6 +5,7 @@ import 'package:tonica/core/models/exercise_definition.dart';
 import 'package:tonica/core/models/instrument.dart';
 import 'package:tonica/core/music/chord.dart';
 import 'package:tonica/core/music/interval.dart';
+import 'package:tonica/core/music/piano.dart';
 
 /// Builds the questions of one session. The same definition, instrument
 /// and seeded [random] always give the same questions, so tests are
@@ -49,6 +50,7 @@ List<Question> _playNoteQuestions(
   int? previousMidi;
   while (questions.length < definition.questionCount) {
     final midi = _pickBetween(random, range.lowMidi, range.highMidi);
+    if (params.isNaturalOnly && isBlackKey(midi)) continue;
     // Never the same note twice in a row, unless the range is one note.
     if (midi == previousMidi && range.lowMidi != range.highMidi) continue;
     questions.add(PlayNoteQuestion(midi));
