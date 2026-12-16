@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:tonica/core/exercises/question.dart';
 import 'package:tonica/core/models/exercise_definition.dart';
 import 'package:tonica/core/models/instrument.dart';
+import 'package:tonica/core/music/chord.dart';
 import 'package:tonica/core/music/interval.dart';
 
 /// Builds the questions of one session. The same definition, instrument
@@ -60,6 +61,23 @@ List<Question> _chooseAnswerQuestions(
   ExerciseDefinition definition,
   ChooseAnswerParams params,
   Random random,
+) => switch (params.questionType) {
+  ChooseAnswerQuestionType.pitchDirection => _pitchDirectionQuestions(
+    definition,
+    params,
+    random,
+  ),
+  ChooseAnswerQuestionType.chordQuality => _chordQualityQuestions(
+    definition,
+    params,
+    random,
+  ),
+};
+
+List<Question> _pitchDirectionQuestions(
+  ExerciseDefinition definition,
+  ChooseAnswerParams params,
+  Random random,
 ) {
   final range = params.range;
   final questions = <Question>[];
@@ -79,6 +97,32 @@ List<Question> _chooseAnswerQuestions(
         correctOption: pitchDirectionOf(first, second).name,
       ),
     );
+  }
+  return questions;
+}
+
+List<Question> _chordQualityQuestions(
+  ExerciseDefinition definition,
+  ChooseAnswerParams params,
+  Random random,
+) {
+  final range = params.range;
+  final questions = <Question>[];
+  int? previousRoot;
+  while (questions.length < definition.questionCount) {
+    final root = _pickBetween(random, range.lowMidi, range.highMidi);
+    // A new root each time, so the ear compares colours, not pitches.
+    if (root == previousRoot && range.lowMidi != range.highMidi) continue;
+    final quality = random.nextBool() ? ChordQuality.major : ChordQuality.minor;
+    questions.add(
+      ChooseAnswerQuestion(
+        stimulusMidis: triadMidis(root, quality),
+        isStimulusChord: true,
+        options: chordQualityOptions,
+        correctOption: quality.name,
+      ),
+    );
+    previousRoot = root;
   }
   return questions;
 }

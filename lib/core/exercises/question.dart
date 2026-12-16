@@ -1,3 +1,4 @@
+import 'package:tonica/core/music/chord.dart';
 import 'package:tonica/core/music/interval.dart';
 
 /// One question of a session, generated from an exercise definition.
@@ -18,10 +19,13 @@ final class ChooseAnswerQuestion extends Question {
     required this.stimulusMidis,
     required this.options,
     required this.correctOption,
+    this.isStimulusChord = false,
   });
 
-  /// Notes played as the stimulus, in order.
+  /// Notes played as the stimulus: in order, or together when
+  /// [isStimulusChord].
   final List<int> stimulusMidis;
+  final bool isStimulusChord;
   final List<String> options;
   final String correctOption;
 }
@@ -30,4 +34,10 @@ final class ChooseAnswerQuestion extends Question {
 final List<String> pitchDirectionOptions = [
   PitchDirection.up.name,
   PitchDirection.down.name,
+];
+
+/// Option ids of a chord-quality question.
+final List<String> chordQualityOptions = [
+  ChordQuality.major.name,
+  ChordQuality.minor.name,
 ];

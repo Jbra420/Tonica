@@ -8,7 +8,13 @@ enum ExerciseKind { playNote, chooseAnswer, playSequence, playChord }
 enum Stimulus { sound, visual, soundAndVisual }
 
 /// The kind of question a `chooseAnswer` exercise asks.
-enum ChooseAnswerQuestionType { pitchDirection }
+enum ChooseAnswerQuestionType {
+  /// Two notes: does the second go up or down? (RF-07)
+  pitchDirection,
+
+  /// One chord: major or minor? (RF-12)
+  chordQuality,
+}
 
 /// An inclusive range of MIDI notes.
 class MidiRange {
@@ -43,6 +49,7 @@ class ExerciseDefinition {
     required this.questionCount,
     required this.params,
     this.titleKeyByInstrument = const {},
+    this.lives,
     this.version = 1,
   });
 
@@ -63,6 +70,10 @@ class ExerciseDefinition {
     if (questionCount < 1 || questionCount > 50) {
       throw FormatException('exercise.questionCount: $questionCount');
     }
+    final lives = r.has('lives') ? r.integer('lives') : null;
+    if (lives != null && (lives < 1 || lives > 10)) {
+      throw FormatException('exercise.lives: $lives');
+    }
     final titles = r.has('titleKeyByInstrument')
         ? r.object('titleKeyByInstrument')
         : null;
@@ -80,6 +91,7 @@ class ExerciseDefinition {
       instructionsKey: r.string('instructionsKey'),
       instruments: instruments,
       questionCount: questionCount,
+      lives: lives,
       params: ExerciseParams._fromJson(r),
     ).._checkNoteRanges();
   }
@@ -98,6 +110,10 @@ class ExerciseDefinition {
   final String instructionsKey;
   final List<Instrument> instruments;
   final int questionCount;
+
+  /// Wrong answers allowed before the game ends early; null means the
+  /// game always runs to the last question.
+  final int? lives;
   final ExerciseParams params;
 
   ExerciseKind get kind => params.kind;
@@ -132,6 +148,7 @@ class ExerciseDefinition {
     instructionsKey: instructionsKey,
     instruments: instruments,
     questionCount: count,
+    lives: lives,
     params: params,
   );
 
@@ -148,6 +165,7 @@ class ExerciseDefinition {
     'instructionsKey': instructionsKey,
     'instruments': [for (final i in instruments) i.name],
     'questionCount': questionCount,
+    'lives': ?lives,
     ...params.toJson(),
   };
 }
@@ -167,15 +185,7 @@ sealed class ExerciseParams {
         isOctaveIgnored: r.boolean('isOctaveIgnored'),
         toleranceCents: _readTolerance(r),
       ),
-      ExerciseKind.chooseAnswer => ChooseAnswerParams(
-        questionType: r.enumValue(
-          'questionType',
-          ChooseAnswerQuestionType.values,
-        ),
-        range: MidiRange.fromJson(r.object('range')),
-        minIntervalSemitones: r.integer('minIntervalSemitones'),
-        maxIntervalSemitones: r.integer('maxIntervalSemitones'),
-      ),
+      ExerciseKind.chooseAnswer => ChooseAnswerParams._fromJson(r),
       ExerciseKind.playSequence => PlaySequenceParams(
         stimulus: r.enumValue('stimulus', Stimulus.values),
         noteRanges: _readNoteRanges(r),
@@ -246,17 +256,39 @@ final class PlayNoteParams extends ExerciseParams {
   };
 }
 
-/// Pick one answer after a stimulus ("¿Sube o baja?").
+/// Pick one answer after a stimulus ("¿Sube o baja?", "¿Mayor o menor?").
 final class ChooseAnswerParams extends ExerciseParams {
   const ChooseAnswerParams({
     required this.questionType,
     required this.range,
-    required this.minIntervalSemitones,
-    required this.maxIntervalSemitones,
+    this.minIntervalSemitones = 0,
+    this.maxIntervalSemitones = 0,
   });
 
+  factory ChooseAnswerParams._fromJson(JsonReader r) {
+    final type = r.enumValue('questionType', ChooseAnswerQuestionType.values);
+    final range = MidiRange.fromJson(r.object('range'));
+    return switch (type) {
+      ChooseAnswerQuestionType.pitchDirection => ChooseAnswerParams(
+        questionType: type,
+        range: range,
+        minIntervalSemitones: r.integer('minIntervalSemitones'),
+        maxIntervalSemitones: r.integer('maxIntervalSemitones'),
+      ),
+      // [range] holds the chord roots; the fifth may go above it.
+      ChooseAnswerQuestionType.chordQuality => ChooseAnswerParams(
+        questionType: type,
+        range: range,
+      ),
+    };
+  }
+
   final ChooseAnswerQuestionType questionType;
+
+  /// Notes the stimulus uses (chord roots for `chordQuality`).
   final MidiRange range;
+
+  /// Only for `pitchDirection`.
   final int minIntervalSemitones;
   final int maxIntervalSemitones;
 
@@ -267,8 +299,10 @@ final class ChooseAnswerParams extends ExerciseParams {
   Map<String, Object?> toJson() => {
     'questionType': questionType.name,
     'range': range.toJson(),
-    'minIntervalSemitones': minIntervalSemitones,
-    'maxIntervalSemitones': maxIntervalSemitones,
+    if (questionType == ChooseAnswerQuestionType.pitchDirection) ...{
+      'minIntervalSemitones': minIntervalSemitones,
+      'maxIntervalSemitones': maxIntervalSemitones,
+    },
   };
 }
 

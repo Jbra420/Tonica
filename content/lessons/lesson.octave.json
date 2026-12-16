@@ -1,0 +1,38 @@
+{
+  "id": "lesson.octave",
+  "version": 1,
+  "titleKey": "lessonOctaveTitle",
+  "instruments": [
+    "guitar",
+    "piano"
+  ],
+  "cards": [
+    {
+      "textKey": "lessonOctaveCard1",
+      "exampleMidis": [
+        60,
+        72
+      ]
+    },
+    {
+      "textKey": "lessonOctaveCard2",
+      "exampleMidis": [
+        57,
+        69
+      ],
+      "isExampleChord": true
+    },
+    {
+      "textKey": "lessonOctaveCard3"
+    }
+  ],
+  "question": {
+    "promptKey": "lessonOctaveQuestion",
+    "optionKeys": [
+      "lessonOctaveOption1",
+      "lessonOctaveOption2",
+      "lessonOctaveOption3"
+    ],
+    "correctOptionKey": "lessonOctaveOption1"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "id": "lesson.capo",
+  "version": 1,
+  "titleKey": "lessonCapoTitle",
+  "instruments": [
+    "guitar"
+  ],
+  "cards": [
+    {
+      "textKey": "lessonCapoCard1"
+    },
+    {
+      "textKey": "lessonCapoCard2",
+      "exampleMidis": [
+        57,
+        61,
+        64
+      ],
+      "isExampleChord": true
+    },
+    {
+      "textKey": "lessonCapoCard3"
+    }
+  ],
+  "question": {
+    "promptKey": "lessonCapoQuestion",
+    "optionKeys": [
+      "lessonCapoOption1",
+      "lessonCapoOption2",
+      "lessonCapoOption3"
+    ],
+    "correctOptionKey": "lessonCapoOption1"
+  }
+}

@@ -5,6 +5,7 @@ import 'package:tonica/core/models/profile.dart';
 import 'package:tonica/features/exercise/daily_session_screen.dart';
 import 'package:tonica/features/exercise/exercise_screen.dart';
 import 'package:tonica/features/home/home_screen.dart';
+import 'package:tonica/features/lessons/lesson_screen.dart';
 import 'package:tonica/features/onboarding/onboarding_screen.dart';
 import 'package:tonica/features/piano/piano_screen.dart';
 import 'package:tonica/features/tuner/tuner_screen.dart';
@@ -33,6 +34,12 @@ abstract final class Routes {
   }) => Uri(
     path: '/exercise/$id',
     queryParameters: {'instrument': instrument.name, 'level': level.name},
+  ).toString();
+
+  /// `/lesson/lesson.octave?instrument=guitar` (RF-14).
+  static String lesson(String id, {required Instrument instrument}) => Uri(
+    path: '/lesson/$id',
+    queryParameters: {'instrument': instrument.name},
   ).toString();
 }
 
@@ -66,6 +73,8 @@ GoRouter buildRouter(ValueListenable<Profile?> profile) {
               level: profile.level,
             ),
           ),
+          onOpenLesson: (id, profile) =>
+              context.push(Routes.lesson(id, instrument: profile.instrument)),
           onEditProfile: () => context.push(Routes.onboarding),
         ),
       ),
@@ -107,6 +116,14 @@ GoRouter buildRouter(ValueListenable<Profile?> profile) {
             onExit: context.pop,
           );
         },
+      ),
+      GoRoute(
+        path: '/lesson/:id',
+        builder: (context, state) => LessonScreen(
+          lessonId: state.pathParameters['id']!,
+          instrument: _instrument(state.uri.queryParameters),
+          onExit: context.pop,
+        ),
       ),
     ],
   );

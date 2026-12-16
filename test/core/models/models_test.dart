@@ -139,6 +139,33 @@ void main() {
       expect(definition.titleKeyFor(Instrument.guitar), 'a');
     });
 
+    test('reads a chord-quality exercise with lives', () {
+      final json = {
+        'id': 'ear.chord-quality',
+        'version': 1,
+        'kind': 'chooseAnswer',
+        'titleKey': 't',
+        'instructionsKey': 'i',
+        'instruments': ['piano'],
+        'questionCount': 10,
+        'lives': 3,
+        'questionType': 'chordQuality',
+        'range': {'lowMidi': 48, 'highMidi': 60},
+      };
+      final definition = ExerciseDefinition.fromJson(json);
+      expect(definition.lives, 3);
+      expect(definition.withQuestionCount(6).lives, 3);
+      expect(
+        (definition.params as ChooseAnswerParams).questionType,
+        ChooseAnswerQuestionType.chordQuality,
+      );
+      expect(definition.toJson(), json);
+      expect(
+        () => ExerciseDefinition.fromJson({...json, 'lives': 0}),
+        throwsFormatException,
+      );
+    });
+
     test('rejects bad files with a clear path', () {
       Matcher failsWith(String text) => throwsA(
         isA<FormatException>().having(
