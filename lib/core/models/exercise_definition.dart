@@ -184,6 +184,7 @@ sealed class ExerciseParams {
         noteRanges: _readNoteRanges(r),
         isOctaveIgnored: r.boolean('isOctaveIgnored'),
         toleranceCents: _readTolerance(r),
+        holdMs: _readHold(r),
       ),
       ExerciseKind.chooseAnswer => ChooseAnswerParams._fromJson(r),
       ExerciseKind.playSequence => PlaySequenceParams(
@@ -221,6 +222,14 @@ sealed class ExerciseParams {
     return cents;
   }
 
+  static int? _readHold(JsonReader r) {
+    final holdMs = r.optionalInteger('holdMs');
+    if (holdMs != null && (holdMs < 500 || holdMs > 30000)) {
+      throw FormatException('exercise.holdMs out of 500–30000: $holdMs');
+    }
+    return holdMs;
+  }
+
   static Map<String, Object?> _rangesToJson(Map<Instrument, MidiRange> r) => {
     for (final MapEntry(:key, :value) in r.entries) key.name: value.toJson(),
   };
@@ -233,6 +242,7 @@ final class PlayNoteParams extends ExerciseParams {
     required this.noteRanges,
     required this.isOctaveIgnored,
     required this.toleranceCents,
+    this.holdMs,
   });
 
   final Stimulus stimulus;
@@ -244,6 +254,11 @@ final class PlayNoteParams extends ExerciseParams {
   /// Max deviation accepted from the mic. MIDI and touch are always 0.
   final double toleranceCents;
 
+  /// When set, the note must be held in tune this long (RF-13, mic only).
+  final int? holdMs;
+
+  bool get isHold => holdMs != null;
+
   @override
   ExerciseKind get kind => ExerciseKind.playNote;
 
@@ -253,6 +268,7 @@ final class PlayNoteParams extends ExerciseParams {
     'noteRanges': ExerciseParams._rangesToJson(noteRanges),
     'isOctaveIgnored': isOctaveIgnored,
     'toleranceCents': toleranceCents,
+    'holdMs': ?holdMs,
   };
 }
 

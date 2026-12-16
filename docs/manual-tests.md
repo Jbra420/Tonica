@@ -101,3 +101,12 @@ Lo que las pruebas automáticas no cubren. Hazlas en el Android real (y en el iP
 3. Al final hay una pregunta con las opciones en orden distinto cada vez. Al responder, la correcta se pone verde y la elegida, si es otra, roja.
 4. Con la respuesta correcta, al volver al inicio la lección muestra un check verde. Con la incorrecta, no, y puedes repetirla.
 5. Funciona en modo avión.
+
+## Fase 1 — Duelo de afinación (RF-13)
+
+1. Con guitarra, abre "Duelo de afinación". Tono toca una nota y en el anillo aparece su nombre.
+2. Toca esa nota (en cualquier cuerda u octava) y déjala sonar: el anillo se llena en verde y debajo se ven los cents. A los 3 s cuenta como acierto.
+3. Desafínala girando la clavija o tocando otra nota: el anillo vuelve a cero y abajo dice "Oigo …" con la nota que escucha.
+4. Si no la sostienes, a los 10 s termina la ronda con "Aguantaste X s". "Tu mejor" muestra el récord de la partida.
+5. En nivel avanzado el margen es de ±5 cents en vez de ±10.
+6. Actualizar desde la versión anterior conserva todo (migración de la base de datos a la versión 4).

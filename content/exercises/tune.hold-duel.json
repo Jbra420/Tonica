@@ -1,0 +1,16 @@
+{
+  "id": "tune.hold-duel",
+  "version": 1,
+  "kind": "playNote",
+  "titleKey": "exerciseHoldDuelTitle",
+  "instructionsKey": "exerciseHoldDuelInstructions",
+  "instruments": ["guitar"],
+  "questionCount": 5,
+  "stimulus": "soundAndVisual",
+  "noteRanges": {
+    "guitar": { "lowMidi": 40, "highMidi": 64 }
+  },
+  "isOctaveIgnored": true,
+  "toleranceCents": 10,
+  "holdMs": 3000
+}
