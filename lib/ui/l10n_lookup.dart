@@ -12,6 +12,10 @@ String textForKey(AppLocalizations l10n, String key) => switch (key) {
     l10n.exercisePitchDirectionInstructions,
   'exerciseOptionUp' => l10n.exerciseOptionUp,
   'exerciseOptionDown' => l10n.exerciseOptionDown,
+  'exerciseChordQualityTitle' => l10n.exerciseChordQualityTitle,
+  'exerciseChordQualityInstructions' => l10n.exerciseChordQualityInstructions,
+  'exerciseOptionMajor' => l10n.exerciseOptionMajor,
+  'exerciseOptionMinor' => l10n.exerciseOptionMinor,
   _ => key,
 };
 

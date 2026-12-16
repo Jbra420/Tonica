@@ -152,12 +152,8 @@ class _ExerciseSessionState extends State<ExerciseSession>
   /// for the tone to fade so the mic doesn't take it for the answer.
   void _present() {
     final state = _runner.state;
-    final midis = switch (state.question) {
-      PlayNoteQuestion(:final targetMidi) => _hasSound ? [targetMidi] : <int>[],
-      ChooseAnswerQuestion(:final stimulusMidis) => stimulusMidis,
-    };
     unawaited(
-      _synth.playSequence(midis, timbre: _timbre).then((_) {
+      _playStimulus(state.question).then((_) {
         _timer?.cancel();
         _timer = Timer(Duration(milliseconds: _isUsingMic ? 1100 : 450), () {
           if (mounted && _runner.state.questionIndex == state.questionIndex) {
@@ -168,18 +164,27 @@ class _ExerciseSessionState extends State<ExerciseSession>
     );
   }
 
+  Future<void> _playStimulus(Question question, {bool isReplay = false}) =>
+      switch (question) {
+        PlayNoteQuestion(:final targetMidi) => _synth.playSequence(
+          _hasSound || isReplay ? [targetMidi] : const [],
+          timbre: _timbre,
+        ),
+        ChooseAnswerQuestion(:final stimulusMidis, isStimulusChord: true) =>
+          _synth.playChord(stimulusMidis, timbre: _timbre),
+        ChooseAnswerQuestion(:final stimulusMidis) => _synth.playSequence(
+          stimulusMidis,
+          timbre: _timbre,
+        ),
+      };
+
   bool get _hasSound => switch (widget.definition.params) {
     PlayNoteParams(:final stimulus) => stimulus != Stimulus.visual,
     _ => true,
   };
 
-  void _replay() {
-    final midis = switch (_runner.state.question) {
-      PlayNoteQuestion(:final targetMidi) => [targetMidi],
-      ChooseAnswerQuestion(:final stimulusMidis) => stimulusMidis,
-    };
-    unawaited(_synth.playSequence(midis, timbre: _timbre));
-  }
+  void _replay() =>
+      unawaited(_playStimulus(_runner.state.question, isReplay: true));
 
   void _onState(ExerciseState state) {
     switch (state.phase) {
@@ -286,6 +291,7 @@ class _ExerciseSessionState extends State<ExerciseSession>
         total: state.questionCount,
         xp: _xp,
         bestStreak: state.bestStreak,
+        isOutOfLives: state.livesLeft == 0,
         onRepeat: widget.onRepeat,
         onNext: widget.onNext,
         onExit: widget.onExit,
@@ -295,6 +301,10 @@ class _ExerciseSessionState extends State<ExerciseSession>
       results: _results,
       questionIndex: state.questionIndex,
       streak: state.streak,
+      lives: switch ((state.livesLeft, widget.definition.lives)) {
+        (final left?, final total?) => (left: left, total: total),
+        _ => null,
+      },
       mood: _mood,
       feedback: _feedback,
       onClose: widget.onExit,
@@ -419,6 +429,8 @@ class _ExerciseSessionState extends State<ExerciseSession>
   IconData? _optionIcon(String option) => switch (option) {
     'up' => Icons.north_east_rounded,
     'down' => Icons.south_east_rounded,
+    'major' => Icons.wb_sunny_rounded,
+    'minor' => Icons.nights_stay_rounded,
     _ => null,
   };
 

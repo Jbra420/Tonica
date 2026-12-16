@@ -14,6 +14,7 @@ class SessionResults extends StatelessWidget {
     required this.xp,
     required this.bestStreak,
     required this.onExit,
+    this.isOutOfLives = false,
     this.onRepeat,
     this.onNext,
     super.key,
@@ -24,6 +25,9 @@ class SessionResults extends StatelessWidget {
   final int total;
   final int xp;
   final int bestStreak;
+
+  /// The game ended early because every life was lost.
+  final bool isOutOfLives;
 
   /// "Otra vez"; hidden when [onNext] is given.
   final VoidCallback? onRepeat;
@@ -36,12 +40,14 @@ class SessionResults extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final title = switch (stars) {
-      3 => l10n.resultsTitle3,
-      2 => l10n.resultsTitle2,
-      1 => l10n.resultsTitle1,
-      _ => l10n.resultsTitle0,
-    };
+    final title = isOutOfLives
+        ? l10n.resultsOutOfLives
+        : switch (stars) {
+            3 => l10n.resultsTitle3,
+            2 => l10n.resultsTitle2,
+            1 => l10n.resultsTitle1,
+            _ => l10n.resultsTitle0,
+          };
     return StageBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,

@@ -24,6 +24,7 @@ class GameStage extends StatefulWidget {
     required this.feedback,
     required this.onClose,
     this.instrument,
+    this.lives,
     super.key,
   });
 
@@ -36,6 +37,9 @@ class GameStage extends StatefulWidget {
   final Widget? instrument;
   final GameFeedbackController feedback;
   final VoidCallback onClose;
+
+  /// Hearts left and in total, for games with lives (RF-12).
+  final ({int left, int total})? lives;
 
   @override
   State<GameStage> createState() => _GameStageState();
@@ -132,6 +136,8 @@ class _GameStageState extends State<GameStage> with TickerProviderStateMixin {
                       streak: widget.streak,
                       onClose: widget.onClose,
                     ),
+                    if (widget.lives case final lives?)
+                      _Hearts(left: lives.left, total: lives.total),
                     Expanded(
                       child: Column(
                         children: [
@@ -287,6 +293,49 @@ class _TopBar extends StatelessWidget {
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One heart per life; a lost heart shrinks and greys out with a bounce.
+class _Hearts extends StatelessWidget {
+  const _Hearts({required this.left, required this.total});
+
+  final int left;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: AppLocalizations.of(context).gameLives(left),
+      excludeSemantics: true,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (var i = 0; i < total; i++)
+            TweenAnimationBuilder<double>(
+              // A new key when this heart is lost replays the animation.
+              key: ValueKey((i, i < left)),
+              tween: Tween(begin: i < left ? 1 : 1.6, end: 1),
+              duration: const Duration(milliseconds: 500),
+              curve: Curves.elasticOut,
+              builder: (context, scale, child) =>
+                  Transform.scale(scale: scale, child: child),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: Icon(
+                  i < left
+                      ? Icons.favorite_rounded
+                      : Icons.heart_broken_rounded,
+                  size: 22,
+                  color: i < left
+                      ? TonicaColors.wrong
+                      : TonicaColors.surfaceHigh,
+                ),
+              ),
+            ),
         ],
       ),
     );

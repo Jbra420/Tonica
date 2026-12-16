@@ -84,6 +84,27 @@ void main() {
     expect(find.byType(SessionResults), findsOneWidget);
   });
 
+  testWidgets('"¿Mayor o menor?" ends when the 3 lives run out', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final attempts = await pumpSession(tester, _load('ear.chord-quality'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.bySemanticsLabel('Te quedan 3 vidas'), findsOneWidget);
+    while (find.byType(SessionResults).evaluate().isEmpty) {
+      await tester.tap(find.text('Mayor'));
+      await tester.pump(const Duration(milliseconds: 2100));
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    final wrong = attempts.where((a) => !a.isCorrect).length;
+    if (wrong == 3) {
+      expect(find.text('Te quedaste sin vidas'), findsOneWidget);
+    } else {
+      expect(attempts, hasLength(10));
+    }
+    handle.dispose();
+  });
+
   testWidgets('"Encuentra la tecla": the falling note times out', (
     tester,
   ) async {

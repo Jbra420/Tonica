@@ -58,4 +58,12 @@ class Synth {
       play(midis[i], timbre: timbre);
     }
   }
+
+  /// Plays [midis] together as a chord, low to high, each [strumMs] after
+  /// the previous one like a soft strum. Completes when the last starts.
+  Future<void> playChord(
+    List<int> midis, {
+    required ToneTimbre timbre,
+    int strumMs = 30,
+  }) => playSequence(midis, timbre: timbre, gapMs: strumMs);
 }
