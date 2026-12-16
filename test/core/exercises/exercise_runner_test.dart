@@ -10,7 +10,7 @@ import 'package:tonica/core/models/instrument.dart';
 import 'package:tonica/core/models/note_event.dart';
 import 'package:tonica/core/progress/session_score.dart';
 
-import 'exercises_test.dart' show noteCatch, pitchDirection;
+import 'exercises_test.dart' show chordQuality, noteCatch, pitchDirection;
 
 void main() {
   late StreamController<NoteEvent> notes;
@@ -174,5 +174,63 @@ void main() {
       orderedEquals(<int>[...times]..sort((a, b) => b.compareTo(a))),
     );
     expect(times.first, greaterThanOrEqualTo(6000));
+  });
+
+  group('lives', () {
+    String wrongOption(ExerciseRunner r) {
+      final q = r.state.question as ChooseAnswerQuestion;
+      return q.options.firstWhere((o) => o != q.correctOption);
+    }
+
+    test('each wrong answer costs a life; the last one ends the game', () {
+      final runner = runnerFor(chordQuality);
+      expect(runner.state.livesLeft, 3);
+      runner
+        ..openAnswer()
+        ..chooseOption(
+          (runner.state.question as ChooseAnswerQuestion).correctOption,
+        );
+      expect(runner.state.livesLeft, 3);
+      for (var lost = 1; lost <= 3; lost++) {
+        runner
+          ..next()
+          ..openAnswer()
+          ..chooseOption(wrongOption(runner));
+        expect(runner.state.livesLeft, 3 - lost);
+      }
+      runner.next();
+      expect(runner.state.phase, ExercisePhase.finished);
+      expect(runner.state.questionIndex, 3);
+      expect(runner.state.correctCount, 1);
+    });
+
+    test('a trusted answer gives the life back', () {
+      const withLives = ExerciseDefinition(
+        id: 'ear.note-catch',
+        titleKey: 't',
+        instructionsKey: 'i',
+        instruments: [Instrument.piano],
+        questionCount: 5,
+        lives: 1,
+        params: PlayNoteParams(
+          stimulus: Stimulus.sound,
+          noteRanges: {Instrument.piano: MidiRange(60, 72)},
+          isOctaveIgnored: false,
+          toleranceCents: 40,
+        ),
+      );
+      final runner = runnerFor(withLives)..openAnswer();
+      notes.add(note(target(runner) + 1, NoteSource.mic));
+      expect(runner.state.livesLeft, 0);
+      runner.trustLastAnswer();
+      expect(runner.state.livesLeft, 1);
+      runner.next();
+      expect(runner.state.phase, ExercisePhase.presenting);
+    });
+
+    test('without lives the game runs to the end', () {
+      final runner = runnerFor(pitchDirection);
+      expect(runner.state.livesLeft, isNull);
+    });
   });
 }

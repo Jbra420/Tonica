@@ -20,7 +20,7 @@ enum ExercisePhase {
   /// Showing whether the last answer was right.
   feedback,
 
-  /// All questions answered.
+  /// All questions answered, or no lives left.
   finished,
 }
 
@@ -34,6 +34,7 @@ class ExerciseState {
     required this.correctCount,
     required this.streak,
     required this.bestStreak,
+    this.livesLeft,
     this.lastAttempt,
   });
 
@@ -46,6 +47,9 @@ class ExerciseState {
   /// Correct answers in a row right now, and the best of the session.
   final int streak;
   final int bestStreak;
+
+  /// Null when the exercise has no lives.
+  final int? livesLeft;
   final Attempt? lastAttempt;
 }
 
@@ -79,6 +83,7 @@ class ExerciseRunner {
       correctCount: 0,
       streak: 0,
       bestStreak: 0,
+      livesLeft: definition.lives,
     );
   }
 
@@ -94,8 +99,10 @@ class ExerciseRunner {
   late ExerciseState _state;
   int _answerOpenedAtMs = 0;
 
-  /// The streak before the last answer, to restore it if it is trusted.
+  /// The streak and lives before the last answer, to restore them if it
+  /// is trusted.
   int _streakBeforeAnswer = 0;
+  int? _livesBeforeAnswer;
 
   ExerciseState get state => _state;
 
@@ -141,6 +148,7 @@ class ExerciseRunner {
       correctCount: _state.correctCount + 1,
       streak: streak,
       bestStreak: max(streak, _state.bestStreak),
+      livesLeft: _livesBeforeAnswer,
       lastAttempt: trusted,
     );
   }
@@ -149,7 +157,7 @@ class ExerciseRunner {
   void next() {
     if (_state.phase != ExercisePhase.feedback) return;
     final nextIndex = _state.questionIndex + 1;
-    if (nextIndex >= questions.length) {
+    if (nextIndex >= questions.length || _state.livesLeft == 0) {
       _emit(phase: ExercisePhase.finished);
       return;
     }
@@ -203,13 +211,16 @@ class ExerciseRunner {
       chosenOption: result.chosenOption,
     );
     _streakBeforeAnswer = _state.streak;
+    _livesBeforeAnswer = _state.livesLeft;
     final streak = result.isCorrect ? _state.streak + 1 : 0;
+    final lives = _state.livesLeft;
     _attempts.add(attempt);
     _emit(
       phase: ExercisePhase.feedback,
       correctCount: _state.correctCount + (result.isCorrect ? 1 : 0),
       streak: streak,
       bestStreak: max(streak, _state.bestStreak),
+      livesLeft: lives == null || result.isCorrect ? lives : lives - 1,
       lastAttempt: attempt,
     );
   }
@@ -221,6 +232,7 @@ class ExerciseRunner {
     int? correctCount,
     int? streak,
     int? bestStreak,
+    int? livesLeft,
     Attempt? lastAttempt,
   }) {
     _state = ExerciseState(
@@ -231,6 +243,7 @@ class ExerciseRunner {
       correctCount: correctCount ?? _state.correctCount,
       streak: streak ?? _state.streak,
       bestStreak: bestStreak ?? _state.bestStreak,
+      livesLeft: livesLeft ?? _state.livesLeft,
       lastAttempt: phase == ExercisePhase.feedback
           ? lastAttempt
           : _state.lastAttempt,

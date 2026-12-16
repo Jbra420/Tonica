@@ -114,11 +114,17 @@ void main() {
     expect(find.text('Afinar'), findsNothing);
     await tester.tap(find.text('¡Empezar!'));
     await tester.pump(const Duration(seconds: 1));
-    // "¿Sube o baja?", shortened for the session.
-    for (var i = 0; i < 6; i++) {
+    // Neither ear game was played: the first in the catalog,
+    // "¿Mayor o menor?", shortened to 6 questions. It can end sooner if
+    // its 3 lives run out.
+    expect(find.text('¿Mayor o menor?'), findsOneWidget);
+    var answers = 0;
+    while (answers < 6 && find.text('Siguiente').evaluate().isEmpty) {
       await tester.pump(const Duration(milliseconds: 500));
-      await tester.tap(find.text('Sube'));
+      await tester.tap(find.text('Mayor'));
+      answers++;
       await tester.pump(const Duration(milliseconds: 2100));
+      await tester.pump(const Duration(seconds: 1));
     }
     await tester.pump(const Duration(seconds: 2));
     await tester.ensureVisible(find.text('Siguiente'));
@@ -131,7 +137,7 @@ void main() {
     );
     expect(
       await tester.runAsync(() => attempts.watchAll().first),
-      hasLength(6),
+      hasLength(answers),
     );
     await unmount(tester);
   });

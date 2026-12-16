@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tonica/core/music/chord.dart';
 import 'package:tonica/core/music/guitar_tuning.dart';
 import 'package:tonica/core/music/interval.dart';
 import 'package:tonica/core/music/piano.dart';
@@ -39,6 +40,11 @@ void main() {
       expect(isSamePitchClass(60, 61), isFalse);
       expect(octaveOf(59), 3);
     });
+  });
+
+  test('triads: major third 4, minor third 3, fifth 7', () {
+    expect(triadMidis(60, ChordQuality.major), [60, 64, 67]);
+    expect(triadMidis(57, ChordQuality.minor), [57, 60, 64]);
   });
 
   group('interval', () {

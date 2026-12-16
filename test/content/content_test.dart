@@ -56,10 +56,11 @@ void main() {
           definition.titleKey,
           definition.instructionsKey,
           ...definition.titleKeyByInstrument.values,
-          if (definition.params case ChooseAnswerParams(
-            questionType: ChooseAnswerQuestionType.pitchDirection,
-          ))
-            ...pitchDirectionOptions.map(optionKey),
+          if (definition.params case ChooseAnswerParams(:final questionType))
+            ...switch (questionType) {
+              ChooseAnswerQuestionType.pitchDirection => pitchDirectionOptions,
+              ChooseAnswerQuestionType.chordQuality => chordQualityOptions,
+            }.map(optionKey),
         ];
         for (final key in keys) {
           expect(textForKey(l10n, key), isNot(key), reason: key);

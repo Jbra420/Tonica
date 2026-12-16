@@ -8,6 +8,10 @@
   "exercisePitchDirectionInstructions": "Escucha dos notas. ¿La segunda sube o baja?",
   "exerciseOptionUp": "Sube",
   "exerciseOptionDown": "Baja",
+  "exerciseChordQualityTitle": "¿Mayor o menor?",
+  "exerciseChordQualityInstructions": "Escucha el acorde. ¿Suena mayor (alegre) o menor (triste)?",
+  "exerciseOptionMajor": "Mayor",
+  "exerciseOptionMinor": "Menor",
   "homeTunerButton": "Afinador",
   "tunerTitle": "Afinador",
   "micIntroTitle": "Vamos a escucharte",
@@ -90,6 +94,14 @@
       }
     }
   },
+  "gameLives": "{count, plural, =1{Te queda 1 vida} other{Te quedan {count} vidas}}",
+  "@gameLives": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "gameXp": "+{xp} XP",
   "@gameXp": {
     "placeholders": {
@@ -102,6 +114,7 @@
   "resultsTitle2": "¡Muy bien!",
   "resultsTitle1": "¡Buen intento!",
   "resultsTitle0": "Sigue practicando",
+  "resultsOutOfLives": "Te quedaste sin vidas",
   "resultsScore": "{correct} de {total} correctas",
   "@resultsScore": {
     "placeholders": {

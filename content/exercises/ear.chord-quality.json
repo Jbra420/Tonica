@@ -1,0 +1,12 @@
+{
+  "id": "ear.chord-quality",
+  "version": 1,
+  "kind": "chooseAnswer",
+  "titleKey": "exerciseChordQualityTitle",
+  "instructionsKey": "exerciseChordQualityInstructions",
+  "instruments": ["guitar", "piano"],
+  "questionCount": 10,
+  "lives": 3,
+  "questionType": "chordQuality",
+  "range": { "lowMidi": 48, "highMidi": 60 }
+}

@@ -109,9 +109,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                 l10n,
                                 exercise.instructionsKey,
                               ),
-                              icon: switch (exercise.kind) {
-                                ExerciseKind.chooseAnswer =>
-                                  Icons.swap_vert_rounded,
+                              icon: switch (exercise.params) {
+                                ChooseAnswerParams(
+                                  questionType: ChooseAnswerQuestionType
+                                      .chordQuality,
+                                ) =>
+                                  Icons.theater_comedy_rounded,
+                                ChooseAnswerParams() => Icons.swap_vert_rounded,
                                 _ => Icons.music_note_rounded,
                               },
                               color: switch (exercise.kind) {

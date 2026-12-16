@@ -39,6 +39,19 @@ const pitchDirection = ExerciseDefinition(
   ),
 );
 
+const chordQuality = ExerciseDefinition(
+  id: 'ear.chord-quality',
+  titleKey: 't',
+  instructionsKey: 'i',
+  instruments: [Instrument.guitar, Instrument.piano],
+  questionCount: 20,
+  lives: 3,
+  params: ChooseAnswerParams(
+    questionType: ChooseAnswerQuestionType.chordQuality,
+    range: MidiRange(48, 60),
+  ),
+);
+
 NoteEvent note(int midi, {double offsetCents = 0}) => NoteEvent(
   midi: midi,
   offsetCents: offsetCents,
@@ -94,6 +107,28 @@ void main() {
       }
       final answers = questions.map((q) => q.correctOption).toSet();
       expect(answers, {'up', 'down'});
+    });
+
+    test('chord quality plays a major or minor triad on a new root', () {
+      final questions = generateQuestions(
+        chordQuality,
+        Instrument.guitar,
+        Random(3),
+      ).cast<ChooseAnswerQuestion>();
+      expect(questions, hasLength(20));
+      int? previousRoot;
+      for (final q in questions) {
+        final [root, third, fifth] = q.stimulusMidis;
+        expect(q.isStimulusChord, isTrue);
+        expect(root, inInclusiveRange(48, 60));
+        expect(root, isNot(previousRoot));
+        expect(fifth - root, 7);
+        expect(q.correctOption, third - root == 4 ? 'major' : 'minor');
+        expect(q.options, ['major', 'minor']);
+        previousRoot = root;
+      }
+      final answers = questions.map((q) => q.correctOption).toSet();
+      expect(answers, {'major', 'minor'});
     });
 
     test('later-phase kinds are not generated yet', () {
