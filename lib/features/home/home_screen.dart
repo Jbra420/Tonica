@@ -10,6 +10,7 @@ import 'package:tonica/data/attempt_repository.dart';
 import 'package:tonica/data/exercise_catalog.dart';
 import 'package:tonica/data/profile_repository.dart';
 import 'package:tonica/features/home/reminder_sheet.dart';
+import 'package:tonica/features/home/share_data_sheet.dart';
 import 'package:tonica/l10n/app_localizations.dart';
 import 'package:tonica/platform/daily_reminder.dart';
 import 'package:tonica/ui/inject.dart';
@@ -148,6 +149,17 @@ class _HomeScreenState extends State<HomeScreen> {
                         onPressed: widget.onOpenPiano,
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 24),
+                  Center(
+                    child: TextButton(
+                      onPressed: () => showShareDataSheet(
+                        context,
+                        profile: profile,
+                        attempts: snapshot.data ?? const [],
+                      ).ignore(),
+                      child: Text(l10n.shareDataTitle),
+                    ),
                   ),
                 ],
               );

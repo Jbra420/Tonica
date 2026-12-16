@@ -20,6 +20,7 @@ class Attempt {
     this.offsetCents,
     this.correctOption,
     this.chosenOption,
+    this.isTrusted = false,
   });
 
   factory Attempt.fromJson(Object? json) {
@@ -38,6 +39,7 @@ class Attempt {
       offsetCents: r.optionalNumber('offsetCents'),
       correctOption: r.optionalString('correctOption'),
       chosenOption: r.optionalString('chosenOption'),
+      isTrusted: r.has('isTrusted') && r.boolean('isTrusted'),
     );
   }
 
@@ -58,6 +60,28 @@ class Attempt {
   final String? correctOption;
   final String? chosenOption;
 
+  /// The player said "La toqué bien" after the mic missed it: counted as
+  /// correct, but marked so detection problems can be measured.
+  final bool isTrusted;
+
+  /// This answer marked right by the player ("confiar en mí").
+  Attempt asTrusted() => Attempt(
+    id: id,
+    exerciseId: exerciseId,
+    kind: kind,
+    instrument: instrument,
+    isCorrect: true,
+    responseTimeMs: responseTimeMs,
+    createdAtMs: createdAtMs,
+    source: source,
+    expectedMidi: expectedMidi,
+    receivedMidi: receivedMidi,
+    offsetCents: offsetCents,
+    correctOption: correctOption,
+    chosenOption: chosenOption,
+    isTrusted: true,
+  );
+
   Map<String, Object?> toJson() => {
     if (id != null) 'id': id,
     'exerciseId': exerciseId,
@@ -72,5 +96,6 @@ class Attempt {
     if (offsetCents != null) 'offsetCents': offsetCents,
     if (correctOption != null) 'correctOption': correctOption,
     if (chosenOption != null) 'chosenOption': chosenOption,
+    if (isTrusted) 'isTrusted': true,
   };
 }

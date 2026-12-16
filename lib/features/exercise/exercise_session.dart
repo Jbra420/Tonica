@@ -213,7 +213,12 @@ class _ExerciseSessionState extends State<ExerciseSession>
     }
     _timer?.cancel();
     _timer = Timer(
-      Duration(milliseconds: attempt.isCorrect ? 1100 : 2000),
+      Duration(
+        milliseconds: attempt.isCorrect
+            ? 1100
+            // A little longer with the mic, to leave time for "La toqué bien".
+            : (_isUsingMic ? 3000 : 2000),
+      ),
       _runner.next,
     );
   }
@@ -344,12 +349,24 @@ class _ExerciseSessionState extends State<ExerciseSession>
         ),
         const SizedBox(height: 8),
         Text(hint, style: text.titleLarge, textAlign: TextAlign.center),
-        _ReplayButton(
-          label: l10n.exerciseReplay,
-          onPressed: _hasSound && state.phase == ExercisePhase.answering
-              ? _replay
-              : null,
-        ),
+        // The mic can miss a well-played note (noise, a poor microphone):
+        // the player may say so ("confiar en mí").
+        if (_isUsingMic && attempt != null && !attempt.isCorrect)
+          TextButton.icon(
+            icon: const Icon(Icons.thumb_up_alt_rounded),
+            label: Text(l10n.exerciseTrustMe),
+            onPressed: () {
+              _timer?.cancel();
+              _runner.trustLastAnswer();
+            },
+          )
+        else
+          _ReplayButton(
+            label: l10n.exerciseReplay,
+            onPressed: _hasSound && state.phase == ExercisePhase.answering
+                ? _replay
+                : null,
+          ),
       ],
     );
   }

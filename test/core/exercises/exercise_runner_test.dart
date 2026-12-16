@@ -104,6 +104,43 @@ void main() {
     expect(attempts.single.receivedMidi, isNull);
   });
 
+  test('"La toqué bien" turns a missed note into a trusted right one', () {
+    final runner = runnerFor(noteCatch);
+    final attempts = <Attempt>[];
+    runner.attempts.listen(attempts.add);
+    // First a right answer, so there is a streak to restore.
+    runner.openAnswer();
+    notes.add(note(target(runner), NoteSource.mic));
+    runner
+      ..next()
+      ..openAnswer();
+    notes.add(note(target(runner) + 1, NoteSource.mic));
+    expect(runner.state.streak, 0);
+
+    runner.trustLastAnswer();
+    expect(attempts, hasLength(3));
+    final trusted = attempts.last;
+    expect(trusted.isCorrect, isTrue);
+    expect(trusted.isTrusted, isTrue);
+    expect(trusted.createdAtMs, attempts[1].createdAtMs);
+    expect(runner.state.correctCount, 2);
+    expect(runner.state.streak, 2);
+    // Only once, and never for a right answer.
+    runner.trustLastAnswer();
+    expect(attempts, hasLength(3));
+  });
+
+  test('"La toqué bien" does nothing in chooseAnswer games', () {
+    final runner = runnerFor(pitchDirection);
+    final attempts = <Attempt>[];
+    runner.attempts.listen(attempts.add);
+    runner
+      ..openAnswer()
+      ..chooseOption('nope')
+      ..trustLastAnswer();
+    expect(attempts.single.isCorrect, isFalse);
+  });
+
   test('chooseAnswer uses options and ignores notes', () {
     final runner = runnerFor(pitchDirection);
     final attempts = <Attempt>[];

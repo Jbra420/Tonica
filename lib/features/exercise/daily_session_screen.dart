@@ -82,9 +82,17 @@ class _DailySessionScreenState extends State<DailySessionScreen> {
 
   void _next() => setState(() => _stepIndex++);
 
-  final List<Future<int>> _pendingSaves = [];
+  final List<Future<void>> _pendingSaves = [];
 
   void _onAttempt(Attempt attempt) {
+    if (attempt.isTrusted) {
+      // "La toqué bien" replaces the answer it corrects.
+      _sessionAttempts.removeWhere(
+        (a) =>
+            a.createdAtMs == attempt.createdAtMs &&
+            a.exerciseId == attempt.exerciseId,
+      );
+    }
     _sessionAttempts.add(attempt);
     // Saved right away (RF-08): leaving mid-session keeps what was played.
     _pendingSaves.add(_repository.add(attempt));

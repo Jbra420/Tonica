@@ -94,6 +94,9 @@ class ExerciseRunner {
   late ExerciseState _state;
   int _answerOpenedAtMs = 0;
 
+  /// The streak before the last answer, to restore it if it is trusted.
+  int _streakBeforeAnswer = 0;
+
   ExerciseState get state => _state;
 
   /// Every change of [state].
@@ -116,6 +119,30 @@ class ExerciseRunner {
   void timeOut() {
     if (_state.phase != ExercisePhase.answering) return;
     _record(const AttemptEvaluation(isCorrect: false), null, _expectedMidi());
+  }
+
+  /// "La toqué bien": the player says a missed note was right (the mic can
+  /// fail with noise or a poor microphone). Only for a wrong `playNote`
+  /// answer still on screen; emits the corrected attempt, which replaces
+  /// the saved one.
+  void trustLastAnswer() {
+    final last = _state.lastAttempt;
+    if (_state.phase != ExercisePhase.feedback ||
+        definition.kind != ExerciseKind.playNote ||
+        last == null ||
+        last.isCorrect) {
+      return;
+    }
+    final trusted = last.asTrusted();
+    final streak = _streakBeforeAnswer + 1;
+    _attempts.add(trusted);
+    _emit(
+      phase: ExercisePhase.feedback,
+      correctCount: _state.correctCount + 1,
+      streak: streak,
+      bestStreak: max(streak, _state.bestStreak),
+      lastAttempt: trusted,
+    );
   }
 
   /// After feedback: next question, or the end.
@@ -175,6 +202,7 @@ class ExerciseRunner {
       correctOption: result.correctOption ?? correctOption,
       chosenOption: result.chosenOption,
     );
+    _streakBeforeAnswer = _state.streak;
     final streak = result.isCorrect ? _state.streak + 1 : 0;
     _attempts.add(attempt);
     _emit(

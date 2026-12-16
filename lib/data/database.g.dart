@@ -585,6 +585,21 @@ class $AttemptTableTable extends AttemptTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _isTrustedMeta = const VerificationMeta(
+    'isTrusted',
+  );
+  @override
+  late final GeneratedColumn<bool> isTrusted = GeneratedColumn<bool>(
+    'is_trusted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_trusted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -600,6 +615,7 @@ class $AttemptTableTable extends AttemptTable
     offsetCents,
     correctOption,
     chosenOption,
+    isTrusted,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -699,6 +715,12 @@ class $AttemptTableTable extends AttemptTable
         ),
       );
     }
+    if (data.containsKey('is_trusted')) {
+      context.handle(
+        _isTrustedMeta,
+        isTrusted.isAcceptableOrUnknown(data['is_trusted']!, _isTrustedMeta),
+      );
+    }
     return context;
   }
 
@@ -766,6 +788,10 @@ class $AttemptTableTable extends AttemptTable
         DriftSqlType.string,
         data['${effectivePrefix}chosen_option'],
       ),
+      isTrusted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_trusted'],
+      )!,
     );
   }
 
@@ -798,6 +824,9 @@ class AttemptRow extends DataClass implements Insertable<AttemptRow> {
   final double? offsetCents;
   final String? correctOption;
   final String? chosenOption;
+
+  /// Added in schema 3: "La toqué bien" (trust me).
+  final bool isTrusted;
   const AttemptRow({
     required this.id,
     required this.exerciseId,
@@ -812,6 +841,7 @@ class AttemptRow extends DataClass implements Insertable<AttemptRow> {
     this.offsetCents,
     this.correctOption,
     this.chosenOption,
+    required this.isTrusted,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -851,6 +881,7 @@ class AttemptRow extends DataClass implements Insertable<AttemptRow> {
     if (!nullToAbsent || chosenOption != null) {
       map['chosen_option'] = Variable<String>(chosenOption);
     }
+    map['is_trusted'] = Variable<bool>(isTrusted);
     return map;
   }
 
@@ -881,6 +912,7 @@ class AttemptRow extends DataClass implements Insertable<AttemptRow> {
       chosenOption: chosenOption == null && nullToAbsent
           ? const Value.absent()
           : Value(chosenOption),
+      isTrusted: Value(isTrusted),
     );
   }
 
@@ -909,6 +941,7 @@ class AttemptRow extends DataClass implements Insertable<AttemptRow> {
       offsetCents: serializer.fromJson<double?>(json['offsetCents']),
       correctOption: serializer.fromJson<String?>(json['correctOption']),
       chosenOption: serializer.fromJson<String?>(json['chosenOption']),
+      isTrusted: serializer.fromJson<bool>(json['isTrusted']),
     );
   }
   @override
@@ -934,6 +967,7 @@ class AttemptRow extends DataClass implements Insertable<AttemptRow> {
       'offsetCents': serializer.toJson<double?>(offsetCents),
       'correctOption': serializer.toJson<String?>(correctOption),
       'chosenOption': serializer.toJson<String?>(chosenOption),
+      'isTrusted': serializer.toJson<bool>(isTrusted),
     };
   }
 
@@ -951,6 +985,7 @@ class AttemptRow extends DataClass implements Insertable<AttemptRow> {
     Value<double?> offsetCents = const Value.absent(),
     Value<String?> correctOption = const Value.absent(),
     Value<String?> chosenOption = const Value.absent(),
+    bool? isTrusted,
   }) => AttemptRow(
     id: id ?? this.id,
     exerciseId: exerciseId ?? this.exerciseId,
@@ -967,6 +1002,7 @@ class AttemptRow extends DataClass implements Insertable<AttemptRow> {
         ? correctOption.value
         : this.correctOption,
     chosenOption: chosenOption.present ? chosenOption.value : this.chosenOption,
+    isTrusted: isTrusted ?? this.isTrusted,
   );
   AttemptRow copyWithCompanion(AttemptTableCompanion data) {
     return AttemptRow(
@@ -1001,6 +1037,7 @@ class AttemptRow extends DataClass implements Insertable<AttemptRow> {
       chosenOption: data.chosenOption.present
           ? data.chosenOption.value
           : this.chosenOption,
+      isTrusted: data.isTrusted.present ? data.isTrusted.value : this.isTrusted,
     );
   }
 
@@ -1019,7 +1056,8 @@ class AttemptRow extends DataClass implements Insertable<AttemptRow> {
           ..write('receivedMidi: $receivedMidi, ')
           ..write('offsetCents: $offsetCents, ')
           ..write('correctOption: $correctOption, ')
-          ..write('chosenOption: $chosenOption')
+          ..write('chosenOption: $chosenOption, ')
+          ..write('isTrusted: $isTrusted')
           ..write(')'))
         .toString();
   }
@@ -1039,6 +1077,7 @@ class AttemptRow extends DataClass implements Insertable<AttemptRow> {
     offsetCents,
     correctOption,
     chosenOption,
+    isTrusted,
   );
   @override
   bool operator ==(Object other) =>
@@ -1056,7 +1095,8 @@ class AttemptRow extends DataClass implements Insertable<AttemptRow> {
           other.receivedMidi == this.receivedMidi &&
           other.offsetCents == this.offsetCents &&
           other.correctOption == this.correctOption &&
-          other.chosenOption == this.chosenOption);
+          other.chosenOption == this.chosenOption &&
+          other.isTrusted == this.isTrusted);
 }
 
 class AttemptTableCompanion extends UpdateCompanion<AttemptRow> {
@@ -1073,6 +1113,7 @@ class AttemptTableCompanion extends UpdateCompanion<AttemptRow> {
   final Value<double?> offsetCents;
   final Value<String?> correctOption;
   final Value<String?> chosenOption;
+  final Value<bool> isTrusted;
   const AttemptTableCompanion({
     this.id = const Value.absent(),
     this.exerciseId = const Value.absent(),
@@ -1087,6 +1128,7 @@ class AttemptTableCompanion extends UpdateCompanion<AttemptRow> {
     this.offsetCents = const Value.absent(),
     this.correctOption = const Value.absent(),
     this.chosenOption = const Value.absent(),
+    this.isTrusted = const Value.absent(),
   });
   AttemptTableCompanion.insert({
     this.id = const Value.absent(),
@@ -1102,6 +1144,7 @@ class AttemptTableCompanion extends UpdateCompanion<AttemptRow> {
     this.offsetCents = const Value.absent(),
     this.correctOption = const Value.absent(),
     this.chosenOption = const Value.absent(),
+    this.isTrusted = const Value.absent(),
   }) : exerciseId = Value(exerciseId),
        kind = Value(kind),
        instrument = Value(instrument),
@@ -1122,6 +1165,7 @@ class AttemptTableCompanion extends UpdateCompanion<AttemptRow> {
     Expression<double>? offsetCents,
     Expression<String>? correctOption,
     Expression<String>? chosenOption,
+    Expression<bool>? isTrusted,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1137,6 +1181,7 @@ class AttemptTableCompanion extends UpdateCompanion<AttemptRow> {
       if (offsetCents != null) 'offset_cents': offsetCents,
       if (correctOption != null) 'correct_option': correctOption,
       if (chosenOption != null) 'chosen_option': chosenOption,
+      if (isTrusted != null) 'is_trusted': isTrusted,
     });
   }
 
@@ -1154,6 +1199,7 @@ class AttemptTableCompanion extends UpdateCompanion<AttemptRow> {
     Value<double?>? offsetCents,
     Value<String?>? correctOption,
     Value<String?>? chosenOption,
+    Value<bool>? isTrusted,
   }) {
     return AttemptTableCompanion(
       id: id ?? this.id,
@@ -1169,6 +1215,7 @@ class AttemptTableCompanion extends UpdateCompanion<AttemptRow> {
       offsetCents: offsetCents ?? this.offsetCents,
       correctOption: correctOption ?? this.correctOption,
       chosenOption: chosenOption ?? this.chosenOption,
+      isTrusted: isTrusted ?? this.isTrusted,
     );
   }
 
@@ -1220,6 +1267,9 @@ class AttemptTableCompanion extends UpdateCompanion<AttemptRow> {
     if (chosenOption.present) {
       map['chosen_option'] = Variable<String>(chosenOption.value);
     }
+    if (isTrusted.present) {
+      map['is_trusted'] = Variable<bool>(isTrusted.value);
+    }
     return map;
   }
 
@@ -1238,7 +1288,8 @@ class AttemptTableCompanion extends UpdateCompanion<AttemptRow> {
           ..write('receivedMidi: $receivedMidi, ')
           ..write('offsetCents: $offsetCents, ')
           ..write('correctOption: $correctOption, ')
-          ..write('chosenOption: $chosenOption')
+          ..write('chosenOption: $chosenOption, ')
+          ..write('isTrusted: $isTrusted')
           ..write(')'))
         .toString();
   }
@@ -1507,6 +1558,7 @@ typedef $$AttemptTableTableCreateCompanionBuilder =
       Value<double?> offsetCents,
       Value<String?> correctOption,
       Value<String?> chosenOption,
+      Value<bool> isTrusted,
     });
 typedef $$AttemptTableTableUpdateCompanionBuilder =
     AttemptTableCompanion Function({
@@ -1523,6 +1575,7 @@ typedef $$AttemptTableTableUpdateCompanionBuilder =
       Value<double?> offsetCents,
       Value<String?> correctOption,
       Value<String?> chosenOption,
+      Value<bool> isTrusted,
     });
 
 class $$AttemptTableTableFilterComposer
@@ -1601,6 +1654,11 @@ class $$AttemptTableTableFilterComposer
     column: $table.chosenOption,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<bool> get isTrusted => $composableBuilder(
+    column: $table.isTrusted,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$AttemptTableTableOrderingComposer
@@ -1676,6 +1734,11 @@ class $$AttemptTableTableOrderingComposer
     column: $table.chosenOption,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get isTrusted => $composableBuilder(
+    column: $table.isTrusted,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AttemptTableTableAnnotationComposer
@@ -1744,6 +1807,9 @@ class $$AttemptTableTableAnnotationComposer
     column: $table.chosenOption,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get isTrusted =>
+      $composableBuilder(column: $table.isTrusted, builder: (column) => column);
 }
 
 class $$AttemptTableTableTableManager
@@ -1790,6 +1856,7 @@ class $$AttemptTableTableTableManager
                 Value<double?> offsetCents = const Value.absent(),
                 Value<String?> correctOption = const Value.absent(),
                 Value<String?> chosenOption = const Value.absent(),
+                Value<bool> isTrusted = const Value.absent(),
               }) => AttemptTableCompanion(
                 id: id,
                 exerciseId: exerciseId,
@@ -1804,6 +1871,7 @@ class $$AttemptTableTableTableManager
                 offsetCents: offsetCents,
                 correctOption: correctOption,
                 chosenOption: chosenOption,
+                isTrusted: isTrusted,
               ),
           createCompanionCallback:
               ({
@@ -1820,6 +1888,7 @@ class $$AttemptTableTableTableManager
                 Value<double?> offsetCents = const Value.absent(),
                 Value<String?> correctOption = const Value.absent(),
                 Value<String?> chosenOption = const Value.absent(),
+                Value<bool> isTrusted = const Value.absent(),
               }) => AttemptTableCompanion.insert(
                 id: id,
                 exerciseId: exerciseId,
@@ -1834,6 +1903,7 @@ class $$AttemptTableTableTableManager
                 offsetCents: offsetCents,
                 correctOption: correctOption,
                 chosenOption: chosenOption,
+                isTrusted: isTrusted,
               ),
           withReferenceMapper: (p0) => p0
               .map(

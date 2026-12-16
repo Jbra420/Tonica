@@ -55,7 +55,29 @@ void main() {
     expect(loaded?.noiseFloorDb, -50);
   });
 
-  test('schema 1 databases gain the reminder column', () async {
+  test('a trusted attempt updates the answer it corrects', () async {
+    final repo = AttemptRepository(db);
+    const missed = Attempt(
+      exerciseId: 'ear.note-catch',
+      kind: ExerciseKind.playNote,
+      instrument: Instrument.guitar,
+      isCorrect: false,
+      responseTimeMs: 900,
+      createdAtMs: 5000,
+      source: NoteSource.mic,
+      expectedMidi: 52,
+      receivedMidi: 53,
+    );
+    await repo.add(missed);
+    await repo.add(missed.asTrusted());
+    final saved = await repo.watchAll().first;
+    expect(saved, hasLength(1));
+    expect(saved.single.isCorrect, isTrue);
+    expect(saved.single.isTrusted, isTrue);
+    expect(saved.single.receivedMidi, 53);
+  });
+
+  test('schema 1 databases gain the new columns', () async {
     final old = NativeDatabase.memory(
       setup: (raw) => raw
         ..execute(
@@ -66,6 +88,19 @@ void main() {
         ..execute(
           "INSERT INTO profile VALUES (1, 'guitar', 'beginner', 5, NULL)",
         )
+        ..execute(
+          'CREATE TABLE attempt (id INTEGER NOT NULL PRIMARY KEY '
+          'AUTOINCREMENT, exercise_id TEXT NOT NULL, kind TEXT NOT NULL, '
+          'instrument TEXT NOT NULL, is_correct INTEGER NOT NULL, '
+          'response_time_ms INTEGER NOT NULL, created_at_ms INTEGER NOT NULL, '
+          'source TEXT, expected_midi INTEGER, received_midi INTEGER, '
+          'offset_cents REAL, correct_option TEXT, chosen_option TEXT)',
+        )
+        ..execute(
+          'INSERT INTO attempt (exercise_id, kind, instrument, is_correct, '
+          "response_time_ms, created_at_ms) VALUES ('ear.note-catch', "
+          "'playNote', 'guitar', 1, 700, 9)",
+        )
         ..execute('PRAGMA user_version = 1'),
     );
     final upgraded = TonicaDatabase(old);
@@ -73,6 +108,8 @@ void main() {
     final loaded = await ProfileRepository(upgraded).load();
     expect(loaded?.instrument, Instrument.guitar);
     expect(loaded?.reminderMinutes, isNull);
+    final attempts = await AttemptRepository(upgraded).watchAll().first;
+    expect(attempts.single.isTrusted, isFalse);
   });
 
   test('attempts are saved with every field and watched in order', () async {
