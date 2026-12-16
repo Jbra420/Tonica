@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tonica/app/app.dart';
@@ -9,6 +10,7 @@ import 'package:tonica/core/models/profile.dart';
 import 'package:tonica/data/attempt_repository.dart';
 import 'package:tonica/data/database.dart';
 import 'package:tonica/data/exercise_catalog.dart';
+import 'package:tonica/data/lesson_catalog.dart';
 import 'package:tonica/data/profile_repository.dart';
 import 'package:tonica/platform/daily_reminder.dart';
 import 'package:tonica/platform/mic_input.dart';
@@ -64,13 +66,18 @@ void main() {
           value: MicInput(bus),
           child: Inject<ExerciseCatalog>(
             value: ExerciseCatalog(),
-            child: Inject<ProfileRepository>(
-              value: profiles,
-              child: Inject<AttemptRepository>(
-                value: AttemptRepository(db),
-                child: Inject<DailyReminder>(
-                  value: reminder,
-                  child: TonicaApp(profile: profiles.current),
+            child: Inject<LessonCatalog>(
+              // A fresh bundle per test: rootBundle caches its futures in
+              // the previous test's fake clock, where they never finish.
+              value: LessonCatalog(bundle: PlatformAssetBundle()),
+              child: Inject<ProfileRepository>(
+                value: profiles,
+                child: Inject<AttemptRepository>(
+                  value: AttemptRepository(db),
+                  child: Inject<DailyReminder>(
+                    value: reminder,
+                    child: TonicaApp(profile: profiles.current),
+                  ),
                 ),
               ),
             ),
@@ -175,6 +182,11 @@ void main() {
       ),
     );
     await pumpApp(tester);
+    // Lessons load from the bundle and make the list longer: let them.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.scrollUntilVisible(find.text('Compartir mis datos'), 200);
     await tapText(tester, 'Compartir mis datos');
     expect(find.textContaining('tonica-usage-1'), findsOneWidget);

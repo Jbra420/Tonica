@@ -1,0 +1,41 @@
+{
+  "id": "lesson.minor-sad",
+  "version": 1,
+  "titleKey": "lessonMinorSadTitle",
+  "instruments": [
+    "guitar",
+    "piano"
+  ],
+  "cards": [
+    {
+      "textKey": "lessonMinorSadCard1",
+      "exampleMidis": [
+        60,
+        64,
+        67
+      ],
+      "isExampleChord": true
+    },
+    {
+      "textKey": "lessonMinorSadCard2",
+      "exampleMidis": [
+        60,
+        63,
+        67
+      ],
+      "isExampleChord": true
+    },
+    {
+      "textKey": "lessonMinorSadCard3"
+    }
+  ],
+  "question": {
+    "promptKey": "lessonMinorSadQuestion",
+    "optionKeys": [
+      "lessonMinorSadOption1",
+      "lessonMinorSadOption2",
+      "lessonMinorSadOption3"
+    ],
+    "correctOptionKey": "lessonMinorSadOption1"
+  }
+}

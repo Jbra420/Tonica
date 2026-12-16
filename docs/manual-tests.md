@@ -86,3 +86,18 @@ Lo que las pruebas automáticas no cubren. Hazlas en el Android real (y en el iP
 1. Al final del inicio, toca "Compartir mis datos": se abre una hoja que explica qué contiene y muestra el resumen (formato `tonica-usage-1`). Revisa que no haya nombre, fechas ni audio.
 2. "Compartir" abre el menú del teléfono (WhatsApp, correo…). Envíatelo a ti mismo.
 3. En el computador: guarda los archivos de los testers en una carpeta y ejecuta `python tools/usage_report.py carpeta/` para ver la retención del día 2 y del día 7.
+
+## Fase 1 — "¿Mayor o menor?" (RF-12)
+
+1. En el inicio, abre "¿Mayor o menor?". Suena un acorde (sus tres notas casi juntas, como un rasgueo suave) y arriba hay 3 corazones.
+2. Con el altavoz del teléfono se distingue bien un acorde mayor de uno menor. "Escuchar otra vez" lo repite.
+3. Cada error rompe un corazón con una pequeña animación. Al perder el tercero, el juego termina con "Te quedaste sin vidas".
+4. En la "Sesión de hoy" puede salir como juego de oído, con 6 preguntas y las mismas 3 vidas.
+
+## Fase 1 — Lecciones de 1 minuto (RF-14)
+
+1. En el inicio, en "Aprende en 1 minuto", hay 3 lecciones con guitarra (la de la cejilla solo con guitarra) y 2 con piano.
+2. Abre "¿Qué es una octava?": la primera tarjeta suena sola y "Escuchar" la repite. "Siguiente" pasa de tarjeta con animación.
+3. Al final hay una pregunta con las opciones en orden distinto cada vez. Al responder, la correcta se pone verde y la elegida, si es otra, roja.
+4. Con la respuesta correcta, al volver al inicio la lección muestra un check verde. Con la incorrecta, no, y puedes repetirla.
+5. Funciona en modo avión.

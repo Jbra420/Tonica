@@ -4,6 +4,7 @@ import 'package:tonica/core/audio/note_bus.dart';
 import 'package:tonica/data/attempt_repository.dart';
 import 'package:tonica/data/database.dart';
 import 'package:tonica/data/exercise_catalog.dart';
+import 'package:tonica/data/lesson_catalog.dart';
 import 'package:tonica/data/profile_repository.dart';
 import 'package:tonica/l10n/app_localizations.dart';
 import 'package:tonica/platform/daily_reminder.dart';
@@ -58,13 +59,16 @@ Future<void> main() async {
             value: Synth(),
             child: Inject<ExerciseCatalog>(
               value: ExerciseCatalog(),
-              child: Inject<ProfileRepository>(
-                value: profiles,
-                child: Inject<AttemptRepository>(
-                  value: AttemptRepository(db),
-                  child: Inject<DailyReminder>(
-                    value: reminder,
-                    child: TonicaApp(profile: profiles.current),
+              child: Inject<LessonCatalog>(
+                value: LessonCatalog(),
+                child: Inject<ProfileRepository>(
+                  value: profiles,
+                  child: Inject<AttemptRepository>(
+                    value: AttemptRepository(db),
+                    child: Inject<DailyReminder>(
+                      value: reminder,
+                      child: TonicaApp(profile: profiles.current),
+                    ),
                   ),
                 ),
               ),
