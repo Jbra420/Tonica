@@ -110,6 +110,7 @@ void main() {
     expect(loaded?.reminderMinutes, isNull);
     final attempts = await AttemptRepository(upgraded).watchAll().first;
     expect(attempts.single.isTrusted, isFalse);
+    expect(attempts.single.holdMs, isNull);
   });
 
   test('attempts are saved with every field and watched in order', () async {
@@ -125,6 +126,7 @@ void main() {
       expectedMidi: 60,
       receivedMidi: 62,
       offsetCents: 0,
+      holdMs: 2400,
     );
     await repo.add(a);
     await repo.add(

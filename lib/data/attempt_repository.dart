@@ -44,6 +44,7 @@ class AttemptRepository {
           offsetCents: Value(a.offsetCents),
           correctOption: Value(a.correctOption),
           chosenOption: Value(a.chosenOption),
+          holdMs: Value(a.holdMs),
         ),
       );
 
@@ -69,5 +70,6 @@ class AttemptRepository {
     correctOption: r.correctOption,
     chosenOption: r.chosenOption,
     isTrusted: r.isTrusted,
+    holdMs: r.holdMs,
   );
 }

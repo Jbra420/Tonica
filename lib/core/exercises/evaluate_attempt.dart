@@ -20,6 +20,15 @@ final class OptionResponse extends AttemptResponse {
   final String option;
 }
 
+/// How long the note was held in tune (RF-13), and the last pitch heard.
+final class HoldResponse extends AttemptResponse {
+  const HoldResponse({required this.heldMs, this.midi, this.offsetCents});
+
+  final int heldMs;
+  final int? midi;
+  final double? offsetCents;
+}
+
 /// The verdict on one response, plus the details worth saving.
 class AttemptEvaluation {
   const AttemptEvaluation({
@@ -29,6 +38,7 @@ class AttemptEvaluation {
     this.offsetCents,
     this.correctOption,
     this.chosenOption,
+    this.holdMs,
   });
 
   final bool isCorrect;
@@ -37,6 +47,7 @@ class AttemptEvaluation {
   final double? offsetCents;
   final String? correctOption;
   final String? chosenOption;
+  final int? holdMs;
 }
 
 /// Pure decision: is [response] a correct answer to [question]?
@@ -60,6 +71,18 @@ AttemptEvaluation evaluateAttempt(
         expectedMidi: targetMidi,
         receivedMidi: note.midi,
         offsetCents: note.offsetCents,
+      ),
+    (
+      PlayNoteParams(holdMs: final target?),
+      PlayNoteQuestion(:final targetMidi),
+      HoldResponse(:final heldMs, :final midi, :final offsetCents),
+    ) =>
+      AttemptEvaluation(
+        isCorrect: heldMs >= target,
+        expectedMidi: targetMidi,
+        receivedMidi: midi,
+        offsetCents: offsetCents,
+        holdMs: heldMs,
       ),
     (
       ChooseAnswerParams(),

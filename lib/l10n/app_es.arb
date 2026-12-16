@@ -12,6 +12,45 @@
   "exerciseChordQualityInstructions": "Escucha el acorde. ¿Suena mayor (alegre) o menor (triste)?",
   "exerciseOptionMajor": "Mayor",
   "exerciseOptionMinor": "Menor",
+  "exerciseHoldDuelTitle": "Duelo de afinación",
+  "exerciseHoldDuelInstructions": "Escucha la nota y sostenla afinada 3 segundos.",
+  "exerciseHoldIt": "¡Sostenla afinada!",
+  "exerciseHeldFor": "Aguantaste {seconds} s",
+  "@exerciseHeldFor": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseHoldBest": "Tu mejor: {seconds} s",
+  "@exerciseHoldBest": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseHoldCents": "{cents} cents",
+  "@exerciseHoldCents": {
+    "placeholders": {
+      "cents": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseHoldHearing": "Oigo {note}",
+  "@exerciseHoldHearing": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseStaffSprintTitle": "Lectura rápida",
+  "exerciseStaffSprintInstructions": "Una nota avanza por el pentagrama: tócala antes de que llegue a la clave.",
+  "exerciseStaffPlayIt": "¡Tócala antes de que llegue!",
+  "exerciseGetReady": "¡Atento!",
   "homeTunerButton": "Afinador",
   "tunerTitle": "Afinador",
   "micIntroTitle": "Vamos a escucharte",
