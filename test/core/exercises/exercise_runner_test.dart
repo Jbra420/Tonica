@@ -233,4 +233,47 @@ void main() {
       expect(runner.state.livesLeft, isNull);
     });
   });
+
+  group('hold duel (RF-13)', () {
+    const duel = ExerciseDefinition(
+      id: 'tune.hold-duel',
+      titleKey: 't',
+      instructionsKey: 'i',
+      instruments: [Instrument.piano],
+      questionCount: 3,
+      params: PlayNoteParams(
+        stimulus: Stimulus.soundAndVisual,
+        noteRanges: {Instrument.piano: MidiRange(60, 72)},
+        isOctaveIgnored: true,
+        toleranceCents: 10,
+        holdMs: 3000,
+      ),
+    );
+
+    test('notes on the bus are ignored; the hold decides', () {
+      final runner = runnerFor(duel);
+      final attempts = <Attempt>[];
+      runner.attempts.listen(attempts.add);
+      runner.openAnswer();
+      notes.add(note(target(runner), NoteSource.mic));
+      expect(attempts, isEmpty);
+      runner.reportHold(heldMs: 3100, midi: target(runner), offsetCents: 4);
+      expect(attempts.single.isCorrect, isTrue);
+      expect(attempts.single.holdMs, 3100);
+      expect(attempts.single.source, NoteSource.mic);
+    });
+
+    test('a short hold is wrong and cannot be trusted', () {
+      final runner = runnerFor(duel);
+      final attempts = <Attempt>[];
+      runner.attempts.listen(attempts.add);
+      runner
+        ..openAnswer()
+        ..reportHold(heldMs: 1200)
+        ..trustLastAnswer();
+      expect(attempts.single.isCorrect, isFalse);
+      expect(attempts.single.holdMs, 1200);
+      expect(runner.state.correctCount, 0);
+    });
+  });
 }

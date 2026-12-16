@@ -166,6 +166,24 @@ void main() {
       );
     });
 
+    test('a playNote exercise can ask to hold the note', () {
+      final hold = ExerciseDefinition.fromJson({
+        ..._playNoteJson(),
+        'holdMs': 3000,
+      });
+      expect((hold.params as PlayNoteParams).isHold, isTrue);
+      expect(hold.toJson()['holdMs'], 3000);
+      expect(
+        (ExerciseDefinition.fromJson(_playNoteJson()).params as PlayNoteParams)
+            .isHold,
+        isFalse,
+      );
+      expect(
+        () => ExerciseDefinition.fromJson({..._playNoteJson(), 'holdMs': 100}),
+        throwsFormatException,
+      );
+    });
+
     test('rejects bad files with a clear path', () {
       Matcher failsWith(String text) => throwsA(
         isA<FormatException>().having(

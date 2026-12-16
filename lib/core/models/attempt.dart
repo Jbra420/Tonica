@@ -21,6 +21,7 @@ class Attempt {
     this.correctOption,
     this.chosenOption,
     this.isTrusted = false,
+    this.holdMs,
   });
 
   factory Attempt.fromJson(Object? json) {
@@ -40,6 +41,7 @@ class Attempt {
       correctOption: r.optionalString('correctOption'),
       chosenOption: r.optionalString('chosenOption'),
       isTrusted: r.has('isTrusted') && r.boolean('isTrusted'),
+      holdMs: r.optionalInteger('holdMs'),
     );
   }
 
@@ -64,6 +66,9 @@ class Attempt {
   /// correct, but marked so detection problems can be measured.
   final bool isTrusted;
 
+  /// Longest time the note was held in tune ("Duelo de afinación").
+  final int? holdMs;
+
   /// This answer marked right by the player ("confiar en mí").
   Attempt asTrusted() => Attempt(
     id: id,
@@ -80,6 +85,7 @@ class Attempt {
     correctOption: correctOption,
     chosenOption: chosenOption,
     isTrusted: true,
+    holdMs: holdMs,
   );
 
   Map<String, Object?> toJson() => {
@@ -97,5 +103,6 @@ class Attempt {
     if (correctOption != null) 'correctOption': correctOption,
     if (chosenOption != null) 'chosenOption': chosenOption,
     if (isTrusted) 'isTrusted': true,
+    'holdMs': ?holdMs,
   };
 }

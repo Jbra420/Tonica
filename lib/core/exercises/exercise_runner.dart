@@ -122,6 +122,19 @@ class ExerciseRunner {
   /// An option was tapped (chooseAnswer).
   void chooseOption(String option) => _respond(OptionResponse(option), null);
 
+  /// The hold of a "Duelo de afinación" round ended (RF-13): reached the
+  /// target, or time ran out with the best hold so far.
+  void reportHold({required int heldMs, int? midi, double? offsetCents}) =>
+      _respond(
+        HoldResponse(heldMs: heldMs, midi: midi, offsetCents: offsetCents),
+        NoteSource.mic,
+      );
+
+  bool get _isHold => switch (definition.params) {
+    PlayNoteParams(:final isHold) => isHold,
+    _ => false,
+  };
+
   /// Time ran out (e.g. the falling note landed): a wrong attempt.
   void timeOut() {
     if (_state.phase != ExercisePhase.answering) return;
@@ -136,6 +149,7 @@ class ExerciseRunner {
     final last = _state.lastAttempt;
     if (_state.phase != ExercisePhase.feedback ||
         definition.kind != ExerciseKind.playNote ||
+        _isHold ||
         last == null ||
         last.isCorrect) {
       return;
@@ -169,7 +183,8 @@ class ExerciseRunner {
   }
 
   void _onNote(NoteEvent note) {
-    if (definition.kind != ExerciseKind.playNote) return;
+    // A hold is measured from the mic readings, not from note onsets.
+    if (definition.kind != ExerciseKind.playNote || _isHold) return;
     // A note that started before the question opened is a leftover (or
     // the stimulus itself heard by the mic).
     if (note.timestampMs < _answerOpenedAtMs) return;
@@ -209,6 +224,7 @@ class ExerciseRunner {
       offsetCents: result.offsetCents,
       correctOption: result.correctOption ?? correctOption,
       chosenOption: result.chosenOption,
+      holdMs: result.holdMs,
     );
     _streakBeforeAnswer = _state.streak;
     _livesBeforeAnswer = _state.livesLeft;

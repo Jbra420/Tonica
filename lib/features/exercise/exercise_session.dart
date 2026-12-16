@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:tonica/core/audio/note_bus.dart';
 import 'package:tonica/core/audio/tone_synth.dart';
 import 'package:tonica/core/exercises/exercise_runner.dart';
+import 'package:tonica/core/exercises/hold_tracker.dart';
 import 'package:tonica/core/exercises/question.dart';
 import 'package:tonica/core/models/attempt.dart';
 import 'package:tonica/core/models/exercise_definition.dart';
@@ -12,6 +14,7 @@ import 'package:tonica/core/music/guitar_tuning.dart';
 import 'package:tonica/core/music/pitch.dart';
 import 'package:tonica/core/progress/session_score.dart';
 import 'package:tonica/features/exercise/falling_note.dart';
+import 'package:tonica/features/exercise/hold_ring.dart';
 import 'package:tonica/instruments/fretboard/fretboard_view.dart';
 import 'package:tonica/instruments/piano_keyboard/piano_keyboard_view.dart';
 import 'package:tonica/instruments/touch_input.dart';
@@ -89,6 +92,15 @@ class _ExerciseSessionState extends State<ExerciseSession>
   int _xp = 0;
 
   bool get _isPlayNote => widget.definition.kind == ExerciseKind.playNote;
+
+  /// "Duelo de afinación" (RF-13): hold the note instead of hitting it.
+  int? get _holdMs => switch (widget.definition.params) {
+    PlayNoteParams(:final holdMs) => holdMs,
+    _ => null,
+  };
+
+  HoldTracker? _hold;
+  int _bestHoldMs = 0;
 
   /// Guitar notes come from the mic; a piano player taps or uses MIDI.
   bool get _needsMic => _isPlayNote && widget.instrument == Instrument.guitar;
@@ -191,9 +203,14 @@ class _ExerciseSessionState extends State<ExerciseSession>
       case ExercisePhase.presenting:
         _present();
       case ExercisePhase.answering:
-        if (_isPlayNote) _fall.forward(from: 0).ignore();
+        if (_holdMs != null) {
+          _startHold(state);
+        } else if (_isPlayNote) {
+          _fall.forward(from: 0).ignore();
+        }
       case ExercisePhase.feedback:
         _fall.stop();
+        _stopHold();
         _showFeedback(state);
       case ExercisePhase.finished:
         break;
@@ -228,6 +245,60 @@ class _ExerciseSessionState extends State<ExerciseSession>
     );
   }
 
+  void _startHold(ExerciseState state) {
+    final params = widget.definition.params as PlayNoteParams;
+    final target = (state.question as PlayNoteQuestion).targetMidi;
+    _hold = HoldTracker(
+      targetMidi: target,
+      toleranceCents: holdToleranceCentsFor(
+        widget.level,
+        params.toleranceCents,
+      ),
+      isOctaveIgnored: params.isOctaveIgnored,
+    );
+    _mic.reading.addListener(_onHoldReading);
+    // Time to find the note, then the hold itself.
+    _timer?.cancel();
+    _timer = Timer(Duration(milliseconds: params.holdMs! + 7000), () {
+      final hold = _hold;
+      if (hold != null) _reportHold(hold.bestMs);
+    });
+  }
+
+  void _onHoldReading() {
+    final hold = _hold;
+    final reading = _mic.reading.value;
+    if (hold == null || reading == null) return;
+    final note = reading.note;
+    hold.add(
+      timestampMs: reading.timestampMs,
+      midi: note?.midi,
+      offsetCents: note?.offsetCents,
+    );
+    if (hold.heldMs >= _holdMs!) {
+      _reportHold(hold.heldMs);
+    } else {
+      setState(() {});
+    }
+  }
+
+  void _reportHold(int heldMs) {
+    final note = _mic.reading.value?.note;
+    _bestHoldMs = max(_bestHoldMs, heldMs);
+    _stopHold();
+    _runner.reportHold(
+      heldMs: heldMs,
+      midi: note?.midi,
+      offsetCents: note?.offsetCents,
+    );
+  }
+
+  void _stopHold() {
+    if (_hold == null) return;
+    _mic.reading.removeListener(_onHoldReading);
+    _hold = null;
+  }
+
   void _onFallStatus(AnimationStatus status) {
     if (status == AnimationStatus.completed) _runner.timeOut();
   }
@@ -240,6 +311,7 @@ class _ExerciseSessionState extends State<ExerciseSession>
   @override
   void dispose() {
     _timer?.cancel();
+    _stopHold();
     for (final s in _subscriptions) {
       unawaited(s.cancel());
     }
@@ -309,6 +381,11 @@ class _ExerciseSessionState extends State<ExerciseSession>
       feedback: _feedback,
       onClose: widget.onExit,
       prompt: switch (state.question) {
+        final PlayNoteQuestion q when _holdMs != null => _holdPrompt(
+          l10n,
+          state,
+          q,
+        ),
         final PlayNoteQuestion q => _playNotePrompt(l10n, state, q),
         final ChooseAnswerQuestion q => _chooseAnswerPrompt(l10n, state, q),
       },
@@ -361,7 +438,10 @@ class _ExerciseSessionState extends State<ExerciseSession>
         Text(hint, style: text.titleLarge, textAlign: TextAlign.center),
         // The mic can miss a well-played note (noise, a poor microphone):
         // the player may say so ("confiar en mí").
-        if (_isUsingMic && attempt != null && !attempt.isCorrect)
+        if (_isUsingMic &&
+            attempt != null &&
+            !attempt.isCorrect &&
+            _holdMs == null)
           TextButton.icon(
             icon: const Icon(Icons.thumb_up_alt_rounded),
             label: Text(l10n.exerciseTrustMe),
@@ -380,6 +460,70 @@ class _ExerciseSessionState extends State<ExerciseSession>
       ],
     );
   }
+
+  Widget _holdPrompt(
+    AppLocalizations l10n,
+    ExerciseState state,
+    PlayNoteQuestion question,
+  ) {
+    final text = Theme.of(context).textTheme;
+    final target = question.targetMidi;
+    final hold = _hold;
+    final attempt = state.phase == ExercisePhase.feedback
+        ? state.lastAttempt
+        : null;
+    final heldMs = switch (state.phase) {
+      ExercisePhase.answering => hold?.heldMs ?? 0,
+      ExercisePhase.feedback => attempt?.holdMs ?? 0,
+      _ => 0,
+    };
+    // While answering: how far off the target, or which other note the
+    // mic hears.
+    final heard = state.phase == ExercisePhase.answering
+        ? _mic.reading.value?.note
+        : null;
+    final caption = switch (heard) {
+      null => null,
+      (:final midi, :final offsetCents) when isSamePitchClass(midi, target) =>
+        l10n.exerciseHoldCents(
+          '${offsetCents >= 0 ? '+' : '−'}${offsetCents.abs().round()}',
+        ),
+      (:final midi, offsetCents: _) => l10n.exerciseHoldHearing(
+        pitchClassName(midi),
+      ),
+    };
+    final hint = switch (state.phase) {
+      ExercisePhase.presenting => l10n.exerciseListen,
+      ExercisePhase.answering => l10n.exerciseHoldIt,
+      _ when attempt == null => ' ',
+      _ => l10n.exerciseHeldFor(_seconds(attempt.holdMs ?? 0)),
+    };
+    return Column(
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: HoldRing(
+              progress: heldMs / _holdMs!,
+              isInTune: hold?.isInTune ?? (attempt?.isCorrect ?? false),
+              label: pitchClassName(target),
+              color: noteColor(target),
+              caption: caption,
+            ),
+          ),
+        ),
+        Text(hint, style: text.titleLarge, textAlign: TextAlign.center),
+        Text(
+          _bestHoldMs > 0 ? l10n.exerciseHoldBest(_seconds(_bestHoldMs)) : ' ',
+          style: text.bodyMedium?.copyWith(color: TonicaColors.textMuted),
+        ),
+      ],
+    );
+  }
+
+  /// 2350 → "2,4" (Spanish decimal comma).
+  String _seconds(int ms) =>
+      (ms / 1000).toStringAsFixed(1).replaceAll('.', ',');
 
   Widget _chooseAnswerPrompt(
     AppLocalizations l10n,

@@ -53,6 +53,9 @@ class AttemptTable extends Table {
 
   /// Added in schema 3: "La toqué bien" (trust me).
   BoolColumn get isTrusted => boolean().withDefault(const Constant(false))();
+
+  /// Added in schema 4: how long a note was held in tune (RF-13).
+  IntColumn get holdMs => integer().nullable()();
 }
 
 @DriftDatabase(tables: [ProfileTable, AttemptTable])
@@ -74,7 +77,7 @@ class TonicaDatabase extends _$TonicaDatabase {
       );
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -93,6 +96,9 @@ class TonicaDatabase extends _$TonicaDatabase {
       }
       if (from < 3) {
         await m.addColumn(attemptTable, attemptTable.isTrusted);
+      }
+      if (from < 4) {
+        await m.addColumn(attemptTable, attemptTable.holdMs);
       }
     },
   );
