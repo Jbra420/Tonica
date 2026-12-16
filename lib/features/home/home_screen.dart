@@ -4,10 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tonica/core/models/attempt.dart';
 import 'package:tonica/core/models/exercise_definition.dart';
 import 'package:tonica/core/models/instrument.dart';
+import 'package:tonica/core/models/lesson.dart';
 import 'package:tonica/core/models/profile.dart';
+import 'package:tonica/core/progress/lessons.dart';
 import 'package:tonica/core/progress/progress_summary.dart';
 import 'package:tonica/data/attempt_repository.dart';
 import 'package:tonica/data/exercise_catalog.dart';
+import 'package:tonica/data/lesson_catalog.dart';
 import 'package:tonica/data/profile_repository.dart';
 import 'package:tonica/features/home/reminder_sheet.dart';
 import 'package:tonica/features/home/share_data_sheet.dart';
@@ -29,6 +32,7 @@ class HomeScreen extends StatefulWidget {
     required this.onOpenPiano,
     required this.onStartSession,
     required this.onOpenExercise,
+    required this.onOpenLesson,
     required this.onEditProfile,
     super.key,
   });
@@ -39,6 +43,7 @@ class HomeScreen extends StatefulWidget {
   /// The 5-minute daily session (RF-09).
   final ValueChanged<Profile> onStartSession;
   final void Function(String exerciseId, Profile profile) onOpenExercise;
+  final void Function(String lessonId, Profile profile) onOpenLesson;
   final VoidCallback onEditProfile;
 
   @override
@@ -54,6 +59,8 @@ class _HomeScreenState extends State<HomeScreen> {
   ).watchAll();
   late final Future<List<ExerciseDefinition>> _exercises =
       Inject.of<ExerciseCatalog>(context).all();
+  late final Future<List<Lesson>> _lessons = Inject.of<LessonCatalog>(context)
+      .all();
 
   @override
   Widget build(BuildContext context) {
@@ -128,6 +135,32 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                       ],
                     ),
+                  ),
+                  const SizedBox(height: 24),
+                  Text(l10n.homeLessonsTitle, style: _titleStyle(context)),
+                  const SizedBox(height: 12),
+                  FutureBuilder(
+                    future: _lessons,
+                    builder: (context, lessons) {
+                      final done = completedLessonIds(
+                        snapshot.data ?? const [],
+                      );
+                      return Column(
+                        children: [
+                          for (final lesson in lessons.data ?? const <Lesson>[])
+                            if (lesson.instruments.contains(profile.instrument))
+                              _GameCard(
+                                title: textForKey(l10n, lesson.titleKey),
+                                subtitle: l10n.homeLessonLength,
+                                icon: Icons.lightbulb_rounded,
+                                color: TonicaColors.amber,
+                                isDone: done.contains(lesson.id),
+                                onTap: () =>
+                                    widget.onOpenLesson(lesson.id, profile),
+                              ),
+                        ],
+                      );
+                    },
                   ),
                   const SizedBox(height: 24),
                   Text(l10n.homeToolsTitle, style: _titleStyle(context)),
@@ -355,6 +388,7 @@ class _GameCard extends StatelessWidget {
     required this.icon,
     required this.color,
     required this.onTap,
+    this.isDone = false,
   });
 
   final String title;
@@ -362,6 +396,9 @@ class _GameCard extends StatelessWidget {
   final IconData icon;
   final Color color;
   final VoidCallback onTap;
+
+  /// A finished lesson shows a check instead of the play button.
+  final bool isDone;
 
   @override
   Widget build(BuildContext context) {
@@ -402,11 +439,19 @@ class _GameCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Icon(
-                  Icons.play_circle_fill_rounded,
-                  color: TonicaColors.amber,
-                  size: 36,
-                ),
+                if (isDone)
+                  Icon(
+                    Icons.check_circle_rounded,
+                    color: TonicaColors.correct,
+                    size: 36,
+                    semanticLabel: AppLocalizations.of(context).lessonDoneLabel,
+                  )
+                else
+                  const Icon(
+                    Icons.play_circle_fill_rounded,
+                    color: TonicaColors.amber,
+                    size: 36,
+                  ),
               ],
             ),
           ),

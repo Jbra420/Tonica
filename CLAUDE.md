@@ -110,9 +110,9 @@ Se definen en detalle en el camino; este bloque se actualiza al cerrar cada hito
 - RF-09: sesión diaria de 5 minutos que encadena ejercicios y repite los que fallaste.
 - RF-10: racha flexible (hasta 2 días de descanso por semana sin perderla); se calcula, no se guarda.
 - RF-11: recordatorio diario local, a la hora que elija la persona.
-- RF-12: "¿Mayor o menor?" (`chooseAnswer`).
+- RF-12: "¿Mayor o menor?" (`chooseAnswer`, `questionType: chordQuality`): tríada mayor o menor con 3 vidas (`lives`, campo opcional de cualquier ejercicio).
 - RF-13: duelo de afinación.
-- RF-14: lecciones de 1 minuto.
+- RF-14: lecciones de 1 minuto: JSON en `content/lessons/` (modelo `Lesson`), 3–5 tarjetas con ejemplos que suenan y una pregunta final que se guarda como intento.
 - RF-15: lectura rápida en pentagrama.
 - RF-16: reto de cambios de acordes (detección de acordes).
 - RF-17: escalas con metrónomo.

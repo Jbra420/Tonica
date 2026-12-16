@@ -39,6 +39,7 @@ flutter:
   generate: true
   assets:
     - content/exercises/
+    - content/lessons/
   fonts:
     - family: Nunito
       fonts:
